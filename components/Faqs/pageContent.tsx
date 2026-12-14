@@ -1,12 +1,34 @@
 import classNames from 'classnames';
 
+import ContactLink from '@/components/ContactLink';
+
 import { formattedPhone } from '@/constants';
 
 import styles from './Faqs.module.css';
 
+export const faqGroups = [
+  'Getting started',
+  'Instruction permit (temps)',
+  'Behind-the-wheel (BTW)',
+  'Road test'
+];
+
 export const questionsAndAnswers = [
   {
     id: 1,
+    group: 'Getting started',
+    question: 'What if I live outside of Sheboygan County?',
+    answer: (
+      <>
+        <p className={styles.paragraph}>
+          Please <ContactLink className={styles.link}>contact us</ContactLink> before registering.
+        </p>
+      </>
+    )
+  },
+  {
+    id: 2,
+    group: 'Getting started',
     question: 'What is the driver education process?',
     answer: (
       <>
@@ -30,7 +52,8 @@ export const questionsAndAnswers = [
     )
   },
   {
-    id: 2,
+    id: 3,
+    group: 'Getting started',
     question: "When can I take driver's education?",
     answer: (
       <>
@@ -38,13 +61,14 @@ export const questionsAndAnswers = [
           Begin the online instruction when you are 14 and a half. When the online instruction is
           complete, you must obtain a valid instruction permit from the DMV{' '}
           <b className={styles.bold}>within 13 months</b>. Once you have enrolled and started online
-          instruction, you may start BTW training concurrently.
+          instruction, you may start behind-the-wheel (BTW) training concurrently.
         </p>
       </>
     )
   },
   {
-    id: 3,
+    id: 4,
+    group: 'Instruction permit (temps)',
     question:
       'What documents do I need in order to get my instruction permit (temps) from the DMV?',
     answer: (
@@ -68,7 +92,8 @@ export const questionsAndAnswers = [
     )
   },
   {
-    id: 4,
+    id: 5,
+    group: 'Instruction permit (temps)',
     question: 'How do I get my MV3001 form?',
     answer: (
       <>
@@ -80,7 +105,8 @@ export const questionsAndAnswers = [
     )
   },
   {
-    id: 5,
+    id: 6,
+    group: 'Behind-the-wheel (BTW)',
     question:
       'What do I do once I have completed the 30 hour online instruction and have my instruction permit?',
     answer: (
@@ -99,7 +125,8 @@ export const questionsAndAnswers = [
     )
   },
   {
-    id: 6,
+    id: 7,
+    group: 'Behind-the-wheel (BTW)',
     question: 'Can I take more than one BTW per day?',
     answer: (
       <>
@@ -110,7 +137,8 @@ export const questionsAndAnswers = [
     )
   },
   {
-    id: 7,
+    id: 8,
+    group: 'Behind-the-wheel (BTW)',
     question: 'What is the BTW schedule availability?',
     answer: (
       <>
@@ -122,7 +150,8 @@ export const questionsAndAnswers = [
     )
   },
   {
-    id: 8,
+    id: 9,
+    group: 'Behind-the-wheel (BTW)',
     question: 'What do I do if I need to cancel my drive?',
     answer: (
       <>
@@ -135,7 +164,8 @@ export const questionsAndAnswers = [
     )
   },
   {
-    id: 9,
+    id: 10,
+    group: 'Behind-the-wheel (BTW)',
     question: 'Am I able to do my BTW if I do not have my instruction permit (temps) with me?',
     answer: (
       <>
@@ -147,7 +177,8 @@ export const questionsAndAnswers = [
     )
   },
   {
-    id: 10,
+    id: 11,
+    group: 'Behind-the-wheel (BTW)',
     question: 'Should I be driving with my parents?',
     answer: (
       <>
@@ -160,7 +191,8 @@ export const questionsAndAnswers = [
     )
   },
   {
-    id: 11,
+    id: 12,
+    group: 'Behind-the-wheel (BTW)',
     question: 'When should I schedule my final drive time?',
     answer: (
       <>
@@ -171,7 +203,8 @@ export const questionsAndAnswers = [
     )
   },
   {
-    id: 12,
+    id: 13,
+    group: 'Road test',
     question: 'When can I take the road test at the DMV?',
     answer: (
       <>
@@ -191,7 +224,22 @@ export const questionsAndAnswers = [
     )
   },
   {
-    id: 13,
+    id: 14,
+    group: 'Road test',
+    question: 'How early can I schedule my road test?',
+    answer: (
+      <>
+        <p className={styles.paragraph}>
+          You don't have to wait until you are eligible to book your appointment. You can schedule
+          your road test up to <b className={styles.bold}>11 weeks before</b> the date that you
+          turn 16 and have had your instruction permit (temps) for a minimum of 6 months.
+        </p>
+      </>
+    )
+  },
+  {
+    id: 15,
+    group: 'Road test',
     question: 'How do I schedule my road test?',
     answer: (
       <>

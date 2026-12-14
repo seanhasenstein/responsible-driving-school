@@ -1,0 +1,58 @@
+.privacy {
+  margin: 0 auto;
+  padding: 5.6rem 2rem 9.6rem;
+  max-width: 68rem;
+  .title {
+    font-family: var(--font-inter);
+    font-size: 2.8rem;
+    font-weight: 800;
+    line-height: 120%;
+    letter-spacing: -0.02em;
+    color: #171717;
+  }
+  .effectiveDate {
+    margin: 0.8rem 0 2.4rem;
+    font-family: var(--font-inter);
+    font-size: 1.3rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: #5b5b5b;
+  }
+  .heading {
+    margin: 3.6rem 0 0;
+    font-family: var(--font-inter);
+    font-size: 1.8rem;
+    font-weight: 700;
+    line-height: 130%;
+    letter-spacing: -0.01em;
+    color: #171717;
+  }
+  .paragraph,
+  .listItem {
+    font-family: var(--font-inter);
+    font-size: 1.5rem;
+    font-weight: 400;
+    line-height: 160%;
+    letter-spacing: -0.01em;
+    color: #262626;
+  }
+  .paragraph {
+    margin: 1.2rem 0 0;
+    .bold {
+      font-weight: 600;
+      color: #0a0a0a;
+    }
+    .link {
+      color: var(--linkColor);
+      text-decoration: underline;
+    }
+  }
+  .list {
+    margin: 1.2rem 0 0;
+    padding-left: 2rem;
+    list-style: disc;
+    .listItem {
+      margin: 0.6rem 0 0;
+    }
+  }
+}

@@ -61,6 +61,9 @@
         text-decoration: underline;
       }
     }
+    .notice {
+      margin: 1.6rem 0 0;
+    }
     .sectionTitle {
       position: relative;
       font-family: var(--font-inter);
@@ -130,6 +133,10 @@
           line-height: 100%;
           letter-spacing: -0.01em;
           color: #0a0a0a;
+          .optional {
+            font-weight: 400;
+            color: #5b5b5b;
+          }
         }
         .textInput,
         .textArea {
@@ -194,6 +201,27 @@
           line-height: 150%;
           letter-spacing: -0.01em;
           color: #4b5563;
+          .privacyLink {
+            color: var(--linkColor);
+            text-decoration: underline;
+          }
+        }
+      }
+    }
+  }
+}
+
+@media (min-width: 480px) {
+  .modal {
+    .contactUsModal {
+      .contactForm {
+        .formRow {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 0 1.4rem;
+          .formItem {
+            align-content: start;
+          }
         }
       }
     }

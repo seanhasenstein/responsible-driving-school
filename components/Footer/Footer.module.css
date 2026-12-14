@@ -1,9 +1,11 @@
 .footer {
-  padding: 12rem 2rem 4rem;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  padding: 7.2rem 2rem 3.2rem;
+  background-color: #eaeae3;
+  border-top: 1px solid #dad9cf;
   .contactCta {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
     .title {
       font-family: var(--font-inter);
       font-size: 2.4rem;
@@ -13,79 +15,170 @@
       text-align: center;
     }
     .description {
-      margin: 1.2rem auto 0;
+      margin: 1.8rem 0 0;
+      max-width: 36rem;
       font-family: var(--font-inter);
       font-size: 1.6rem;
       font-weight: 400;
+      line-height: 150%;
       color: #404040;
       text-align: center;
       letter-spacing: -0.01em;
-      .contactBtn {
+      .phoneLink {
+        font-weight: 600;
+        color: #171717;
+        white-space: nowrap;
+        &:hover {
+          text-decoration: underline;
+        }
+      }
+    }
+    .actions {
+      margin: 3.6rem 0 0;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.4rem;
+      .primaryButtonLink,
+      .secondaryButtonLink {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 4rem;
+        max-width: 31.5rem;
+        width: 100%;
+        border-radius: 5px;
+        font-family: var(--font-inter);
+        font-size: 1.4rem;
+        font-weight: 600;
+        transition: all 0.2s ease;
+      }
+      .primaryButtonLink {
+        background-color: var(--primaryGreen);
+        color: #fff;
+        &:hover {
+          background-color: var(--primaryGreenHover);
+        }
+      }
+      .secondaryButtonLink {
+        background-color: transparent;
+        border: 1px solid rgba(0, 0, 0, 0.25);
+        color: #282828;
+        &:hover {
+          background-color: #282828;
+          border-color: #282828;
+          color: #fff;
+        }
+      }
+    }
+  }
+  .columns {
+    margin: 6.4rem auto 0;
+    padding: 4rem 0 0;
+    max-width: 100rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3.6rem 2.4rem;
+    border-top: 1px solid #d0cfc4;
+    .brand {
+      grid-column: 1 / -1;
+      .logo {
+        width: 11.2rem;
+        height: auto;
+      }
+      .tagline {
+        margin: 1.4rem 0 0;
+        max-width: 30rem;
+        font-family: var(--font-inter);
+        font-size: 1.3rem;
+        font-weight: 400;
+        line-height: 150%;
+        color: #404040;
+        letter-spacing: -0.01em;
+      }
+    }
+    .column {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1.2rem 0;
+      &.contactColumn {
+        grid-column: 1 / -1;
+      }
+      .columnTitle {
+        margin: 0 0 0.2rem;
+        font-family: var(--font-inter);
+        font-size: 1.1rem;
+        font-weight: 700;
+        line-height: 130%;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: #5b5b5b;
+      }
+      .link {
         padding: 0;
         background-color: transparent;
         border: none;
         font-family: var(--font-inter);
-        font-size: 1.6rem;
-        font-weight: 400;
-        color: var(--linkColor);
-        text-align: center;
+        font-size: 1.4rem;
+        font-weight: 500;
+        line-height: 130%;
         letter-spacing: -0.01em;
-        text-decoration: underline;
+        text-align: left;
+        color: #262626;
+        &:hover {
+          color: #000;
+          text-decoration: underline;
+        }
       }
     }
   }
-  .nav {
-    margin: 6.4rem 0 0;
-    width: 100%;
+  .legal {
+    margin: 4rem auto 0;
+    padding: 2.4rem 0 0;
+    max-width: 100rem;
     display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 1.6rem 0;
-    .primaryButtonLink,
-    .secondaryButtonLink {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      height: 3.4rem;
-      max-width: 31.5rem;
-      width: 100%;
-      border-radius: 4px;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1.2rem 2.4rem;
+    border-top: 1px solid #d0cfc4;
+    .copyright,
+    .legalLink {
       font-family: var(--font-inter);
-      font-size: 1.4rem;
-      font-weight: 600;
-      transition: all 0.2s ease;
+      font-size: 1.3rem;
+      font-weight: 400;
+      color: #5b5b5b;
+      letter-spacing: -0.01em;
     }
-    .primaryButtonLink {
-      background-color: #282828;
-      color: #fff;
-      border: none;
+    .legalLink {
+      text-decoration: underline;
       &:hover {
-        background-color: #0a0a0a;
-      }
-    }
-    .secondaryButtonLink {
-      background-color: transparent;
-      border: 1px solid rgba(0, 0, 0, 0.25);
-      color: #282828;
-      &:hover {
-        background-color: #282828;
-        border-color: #282828;
-        color: #fff;
+        color: #171717;
       }
     }
   }
-  .logo {
-    margin: 3.2rem auto 0;
-    width: 11.2rem;
-    height: auto;
-  }
-  .copyright {
-    margin: 2.8rem 0 0;
-    font-family: var(--font-inter);
-    font-size: 1.4rem;
-    font-weight: 400;
-    color: #5b5b5b;
-    letter-spacing: -0.01em;
-    text-align: center;
+}
+
+@media (min-width: 768px) {
+  .footer {
+    .contactCta {
+      .actions {
+        flex-direction: row;
+        justify-content: center;
+        .primaryButtonLink,
+        .secondaryButtonLink {
+          width: 18rem;
+        }
+      }
+    }
+    .columns {
+      grid-template-columns: 1.6fr 1fr 1fr 1fr;
+      gap: 0 4rem;
+      .brand,
+      .column.contactColumn {
+        grid-column: auto;
+      }
+    }
   }
 }

@@ -3,5 +3,7 @@ export type ContactMessage = {
   email: string;
   phone: string;
   message: string;
+  city?: string;
+  highSchool?: string;
   hpField?: string;
 };

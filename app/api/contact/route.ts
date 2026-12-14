@@ -14,6 +14,8 @@ type ContactFormBody = {
   email: string | undefined;
   phone: string | undefined;
   message: string | undefined;
+  city: string | undefined;
+  highSchool: string | undefined;
   hpField: string | undefined;
 };
 
@@ -24,7 +26,8 @@ export async function POST(req: NextRequest) {
   const userAgent = req.headers.get('user-agent') || 'unknown';
 
   try {
-    const { name, email, phone, message, hpField }: ContactFormBody = await req.json();
+    const { name, email, phone, message, city, highSchool, hpField }: ContactFormBody =
+      await req.json();
 
     if (hpField) {
       console.warn('[contact] honeypot_triggered', { ip, userAgent });
@@ -43,6 +46,8 @@ export async function POST(req: NextRequest) {
     const trimmedEmail = email.trim().toLowerCase();
     const normalizedPhone = removeNonDigits(phone.trim());
     const trimmedMessage = message.trim();
+    const trimmedCity = typeof city === 'string' ? city.trim() : '';
+    const trimmedHighSchool = typeof highSchool === 'string' ? highSchool.trim() : '';
 
     if (trimmedName.length < 2 || trimmedName.length > 100) {
       console.warn('[contact] validation_failed', { code: 'INVALID_NAME', ip, userAgent });
@@ -78,6 +83,14 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    if (trimmedCity.length > 100 || trimmedHighSchool.length > 100) {
+      console.warn('[contact] validation_failed', { code: 'INVALID_OPTIONAL_FIELD', ip, userAgent });
+      return NextResponse.json(
+        { error: { message: 'Invalid city or high school.', code: 'INVALID_OPTIONAL_FIELD' } },
+        { status: 400 }
+      );
+    }
+
     if (
       !process.env.CONTACT_FORM_TO ||
       !process.env.CONTACT_FORM_BCC ||
@@ -93,8 +106,18 @@ export async function POST(req: NextRequest) {
       name: trimmedName,
       email: trimmedEmail,
       phone: normalizedPhone,
-      message: trimmedMessage
+      message: trimmedMessage,
+      ...(trimmedCity && { city: trimmedCity }),
+      ...(trimmedHighSchool && { highSchool: trimmedHighSchool })
     };
+
+    const optionalLines = [
+      newMessageInput.city && `City or town: ${newMessageInput.city}`,
+      newMessageInput.highSchool && `High school: ${newMessageInput.highSchool}`
+    ]
+      .filter(Boolean)
+      .map(line => `\n${line}`)
+      .join('');
 
     const db = await connectToDb();
     await contactMessage.createContactMessage(db, newMessageInput);
@@ -109,7 +132,7 @@ export async function POST(req: NextRequest) {
       subject: `Contact Form Submission: ${newMessageInput.name} [#${id}]`,
       text: `Contact Form Submission [#${id}]\n\nName: ${newMessageInput.name}\nEmail: ${
         newMessageInput.email
-      }\nPhone: ${formatPhoneNumber(newMessageInput.phone)}\n\nMessage:\n${newMessageInput.message}`
+      }\nPhone: ${formatPhoneNumber(newMessageInput.phone)}${optionalLines}\n\nMessage:\n${newMessageInput.message}`
     });
 
     console.log('[contact] message_sent', { id });

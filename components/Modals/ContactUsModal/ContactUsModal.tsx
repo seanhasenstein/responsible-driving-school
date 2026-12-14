@@ -8,6 +8,7 @@ import * as Yup from 'yup';
 import Modal from '../Modal';
 import ContactUsSuccess from '@/components/ContactUsSuccess';
 import ContactUsError from '@/components/ContactUsError';
+import OutOfCountyNotice from '@/components/OutOfCountyNotice';
 import LoadingSpinner from '@/components/UI/LoadingSpinner';
 
 import { email, formattedPhone, rawPhone } from '@/constants';
@@ -17,7 +18,14 @@ import { ContactMessage } from '@/types';
 
 import styles from './ContactUsModal.module.css';
 
-const FIELD_ORDER: (keyof ContactMessage)[] = ['name', 'email', 'phone', 'message'];
+const FIELD_ORDER: (keyof ContactMessage)[] = [
+  'name',
+  'email',
+  'phone',
+  'city',
+  'highSchool',
+  'message'
+];
 
 function ScrollToFirstError() {
   const { errors, submitCount, isValidating } = useFormikContext<ContactMessage>();
@@ -73,6 +81,8 @@ export default function ContactUsModal({ isVisible, setIsVisible }: Props) {
         message: 'Invalid phone number'
       })
       .required('Phone is required'),
+    city: Yup.string().trim().max(100, 'City or town is too long'),
+    highSchool: Yup.string().trim().max(100, 'High school is too long'),
     message: Yup.string()
       .trim()
       .max(2000, 'Message is too long')
@@ -152,6 +162,7 @@ export default function ContactUsModal({ isVisible, setIsVisible }: Props) {
             </button>
             . Otherwise, you can contact us by using the contact form or information below.
           </div>
+          <OutOfCountyNotice className={styles.notice} linkToContact={false} />
           <div className={styles.contactInfo}>
             <h3 className={styles.sectionTitle}>
               <span className={styles.span}>Contact us directly</span>
@@ -165,7 +176,7 @@ export default function ContactUsModal({ isVisible, setIsVisible }: Props) {
                   </a>
                 </p>
                 <p className={styles.email}>
-                  <a href={email} className={styles.link}>
+                  <a href={`mailto:${email}`} className={styles.link}>
                     {email}
                   </a>
                 </p>
@@ -188,6 +199,8 @@ export default function ContactUsModal({ isVisible, setIsVisible }: Props) {
                 name: '',
                 email: '',
                 phone: '',
+                city: '',
+                highSchool: '',
                 message: '',
                 hpField: ''
               }}
@@ -229,6 +242,35 @@ export default function ContactUsModal({ isVisible, setIsVisible }: Props) {
                     />
                     <ErrorMessage name="phone" component="div" className={styles.validationError} />
                   </div>
+                  <div className={styles.formRow}>
+                    <div className={styles.formItem}>
+                      <label htmlFor="city" className={styles.label}>
+                        City or town <span className={styles.optional}>(optional)</span>
+                      </label>
+                      <Field id="city" name="city" type="text" className={styles.textInput} />
+                      <ErrorMessage
+                        name="city"
+                        component="div"
+                        className={styles.validationError}
+                      />
+                    </div>
+                    <div className={styles.formItem}>
+                      <label htmlFor="highSchool" className={styles.label}>
+                        High school <span className={styles.optional}>(optional)</span>
+                      </label>
+                      <Field
+                        id="highSchool"
+                        name="highSchool"
+                        type="text"
+                        className={styles.textInput}
+                      />
+                      <ErrorMessage
+                        name="highSchool"
+                        component="div"
+                        className={styles.validationError}
+                      />
+                    </div>
+                  </div>
                   <div className={styles.formItem}>
                     <label htmlFor="message" className={styles.label}>
                       Message
@@ -267,7 +309,16 @@ export default function ContactUsModal({ isVisible, setIsVisible }: Props) {
                       We respect your privacy and data. The information you provide is used solely
                       to respond to your message. By clicking “Send your message” you provide
                       authorization to Responsible Driving LLC to contact you at the email or phone
-                      number you provide.
+                      number you provide. See our{' '}
+                      <a
+                        href="/privacy"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={styles.privacyLink}
+                      >
+                        Privacy Policy
+                      </a>
+                      .
                     </p>
                   </div>
                 </Form>

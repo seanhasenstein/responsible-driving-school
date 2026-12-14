@@ -1,5 +1,13 @@
 :root {
   --linkColor: #1e40af;
+  --primaryGreen: #388418;
+  --primaryGreenHover: #2e6c14;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 html,
