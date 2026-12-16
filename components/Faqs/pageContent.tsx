@@ -21,7 +21,11 @@ export const questionsAndAnswers = [
     answer: (
       <>
         <p className={styles.paragraph}>
-          Please <ContactLink className={styles.link}>contact us</ContactLink> before registering.
+          Please{' '}
+          <ContactLink className={styles.link} topic="outside-county">
+            contact us
+          </ContactLink>{' '}
+          before registering.
         </p>
       </>
     )
@@ -99,7 +103,11 @@ export const questionsAndAnswers = [
       <>
         <p className={styles.paragraph}>
           When you are 15 <b className={styles.bold}>AND</b> have started or completed the 30 hour
-          online instruction, contact by calling RDS to receive your MV3001 application form.
+          online instruction, call RDS at {formattedPhone} or{' '}
+          <ContactLink className={styles.link} topic="permit-road-test">
+            send us a message
+          </ContactLink>{' '}
+          to receive your MV3001 application form.
         </p>
       </>
     )
@@ -112,14 +120,17 @@ export const questionsAndAnswers = [
     answer: (
       <>
         <p className={styles.paragraph}>
-          You are now ready for behind-the-wheel which you can first schedule by{' '}
-          <b className={styles.bold}>calling</b> RDS at {formattedPhone}. Your first drive must be
-          scheduled within 60 days of obtaining your instruction permit. You may schedule your next
-          drive during your first BTW.
+          You are now ready for behind-the-wheel. To schedule your first drive, call RDS at{' '}
+          {formattedPhone} or{' '}
+          <ContactLink className={styles.link} topic="behind-the-wheel">
+            send us a message
+          </ContactLink>
+          . Your first drive must be scheduled within 60 days of obtaining your instruction permit.
+          You may schedule your next drive during your first BTW.
         </p>
         <p className={classNames(styles.paragraph, styles.note)}>
           <span>*</span>
-          <span>Best time to schedule driving appointments is after 8:00pm.</span>
+          <span>Best time to call to schedule driving appointments is after 8:00pm.</span>
         </p>
       </>
     )
@@ -143,8 +154,12 @@ export const questionsAndAnswers = [
     answer: (
       <>
         <p className={styles.paragraph}>
-          Drive times will be available after school, Saturdays, and non-school days. Please contact
-          RDS via phone call to schedule your first BTW.
+          Drive times will be available after school, Saturdays, and non-school days. Please call
+          RDS at {formattedPhone} or{' '}
+          <ContactLink className={styles.link} topic="behind-the-wheel">
+            send us a message
+          </ContactLink>{' '}
+          to schedule your first BTW.
         </p>
       </>
     )

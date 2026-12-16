@@ -36,8 +36,10 @@ export default function PrivacyPolicy() {
         <h2 className={styles.heading}>Information we collect</h2>
         <p className={styles.paragraph}>
           <b className={styles.bold}>Information you give us.</b> When you send us a message through
-          the contact form we collect your name, email address, phone number and the message you
-          write. You may also choose to tell us your city or town and your high school.
+          the contact form we collect your name, email address, phone number, the reason you are
+          contacting us and the message you write. We may also ask for the student’s name and,
+          depending on that reason, the student’s age, your city or town, the student’s high
+          school, their instructor or the date their permit was issued.
         </p>
         <p className={styles.paragraph}>
           <b className={styles.bold}>Technical information.</b> The company that hosts this

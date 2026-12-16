@@ -37,6 +37,8 @@ export async function sendEmail({
   const response = await fetch(endpoint, {
     method: 'POST',
     body: form,
+    // Give up before the server's own time limit, so that the failure can still be recorded.
+    signal: AbortSignal.timeout(20_000),
     headers: {
       Authorization: getMailgunAuthToken()
     }

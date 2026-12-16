@@ -37,4 +37,11 @@
       text-decoration: underline;
     }
   }
+  &.stacked {
+    .text {
+      .bold {
+        display: block;
+      }
+    }
+  }
 }

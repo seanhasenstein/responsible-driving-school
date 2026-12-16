@@ -19,6 +19,7 @@
   .modalContainer {
     padding: 0.4rem;
     max-height: 100%;
+    outline: none;
     display: flex;
     flex-direction: column;
     border: 1px solid #000;

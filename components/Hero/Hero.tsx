@@ -8,7 +8,8 @@ import { useContactModal } from '@/components/ContactModalProvider';
 import styles from './Hero.module.css';
 
 export default function Hero() {
-  const { open: handleContactUsClick } = useContactModal();
+  const { open } = useContactModal();
+  const handleContactUsClick = () => open();
 
   const handleGetStartedClick = () => {
     const getStartedSection = document.getElementById('getStarted');
