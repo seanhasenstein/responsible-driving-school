@@ -137,7 +137,8 @@
     }
   }
   .leaveReview {
-    margin: 4rem 0 0;
+    /* The same as the space below it. */
+    margin: 5.6rem 0 0;
     font-family: var(--font-inter);
     font-size: 1.4rem;
     font-weight: 400;
@@ -177,6 +178,9 @@
 @media (min-width: 1024px) {
   .reviews {
     padding: 6.4rem 2rem;
+    .leaveReview {
+      margin-top: 6.4rem;
+    }
     .grid {
       margin-top: 4.4rem;
       max-width: 108rem;
