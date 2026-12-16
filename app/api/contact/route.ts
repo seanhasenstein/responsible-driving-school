@@ -9,7 +9,9 @@ import { ContactMessage } from '@/types';
 import { connectToDb, contactMessage } from '@/db';
 import {
   getContactTopic,
+  getStudentQuestions,
   instructorChoices,
+  senderChoices,
   studentAges,
   TopicField
 } from '@/constants/contactTopics';
@@ -23,7 +25,9 @@ type ContactFormBody = {
   phone: string | undefined;
   message: string | undefined;
   topic: string | undefined;
+  sender: string | undefined;
   studentName: string | undefined;
+  studentPhone: string | undefined;
   studentAge: string | undefined;
   city: string | undefined;
   highSchool: string | undefined;
@@ -78,7 +82,9 @@ export async function POST(req: NextRequest) {
       phone,
       message,
       topic,
+      sender,
       studentName,
+      studentPhone,
       studentAge,
       city,
       highSchool,
@@ -118,9 +124,6 @@ export async function POST(req: NextRequest) {
 
     const trim = (value: unknown) => (typeof value === 'string' ? value.trim() : '');
 
-    // Every topic can name the student. It is left empty when the student is the sender.
-    const trimmedStudentName = trim(studentName);
-
     // Only keep the answers to the questions this topic asks.
     const topicAnswers: Record<TopicField, string> = {
       studentAge: '',
@@ -134,6 +137,20 @@ export async function POST(req: NextRequest) {
     for (const field of topicConfig.fields) {
       topicAnswers[field] = trim(submitted[field]);
     }
+
+    // As above, only keep the answers to the questions that were asked.
+    const questions = getStudentQuestions({
+      topic: topicConfig.value,
+      sender,
+      instructor: topicAnswers.instructor
+    });
+    const senderAnswer = questions.asksSender
+      ? senderChoices.find(choice => choice.value === sender)?.value
+      : undefined;
+    const trimmedStudentName = questions.asksStudentName ? trim(studentName) : '';
+    const normalizedStudentPhone = questions.asksStudentPhone
+      ? removeNonDigits(trim(studentPhone))
+      : '';
 
     if (trimmedName.length < 2 || trimmedName.length > 100) {
       console.warn('[contact] validation_failed', { code: 'INVALID_NAME', ip, userAgent });
@@ -169,7 +186,11 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    if (topicConfig.requiredFields.some(field => !topicAnswers[field])) {
+    if (
+      topicConfig.requiredFields.some(field => !topicAnswers[field]) ||
+      (questions.asksSender && !senderAnswer) ||
+      (questions.requiresStudentName && !trimmedStudentName)
+    ) {
       console.warn('[contact] validation_failed', { code: 'MISSING_TOPIC_FIELDS', ip, userAgent });
       return NextResponse.json(
         { error: { message: 'Missing required fields.', code: 'MISSING_TOPIC_FIELDS' } },
@@ -179,6 +200,7 @@ export async function POST(req: NextRequest) {
 
     if (
       trimmedStudentName.length > 100 ||
+      (normalizedStudentPhone && normalizedStudentPhone.length !== 10) ||
       Object.values(topicAnswers).some(answer => answer.length > 100) ||
       (topicAnswers.studentAge && !studentAges.includes(topicAnswers.studentAge)) ||
       (topicAnswers.instructor && !instructorChoices.includes(topicAnswers.instructor))
@@ -196,7 +218,9 @@ export async function POST(req: NextRequest) {
       email: trimmedEmail,
       phone: normalizedPhone,
       message: trimmedMessage,
+      ...(senderAnswer && { sender: senderAnswer }),
       ...(trimmedStudentName && { studentName: trimmedStudentName }),
+      ...(normalizedStudentPhone && { studentPhone: normalizedStudentPhone }),
       ...(topicAnswers.studentAge && { studentAge: topicAnswers.studentAge }),
       ...(topicAnswers.city && { city: topicAnswers.city }),
       ...(topicAnswers.highSchool && { highSchool: topicAnswers.highSchool }),

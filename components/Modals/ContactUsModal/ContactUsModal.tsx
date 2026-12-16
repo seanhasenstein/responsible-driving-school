@@ -8,6 +8,7 @@ import * as Yup from 'yup';
 
 import Modal from '../Modal';
 import FormField from './FormField';
+import SenderField from './SenderField';
 import TopicStep from './TopicStep';
 import ContactUsSuccess from '@/components/ContactUsSuccess';
 import ContactUsError from '@/components/ContactUsError';
@@ -20,7 +21,10 @@ import {
   ContactTopic,
   contactTopics,
   getContactTopic,
+  getStudentQuestions,
   instructorChoices,
+  Sender,
+  senderChoices,
   studentAges,
   TopicField
 } from '@/constants/contactTopics';
@@ -30,9 +34,11 @@ import { ContactMessage } from '@/types';
 
 import styles from './ContactUsModal.module.css';
 
-type ContactFormValues = Omit<ContactMessage, 'topic'> & {
+type ContactFormValues = Omit<ContactMessage, 'topic' | 'sender'> & {
   topic: ContactTopic | '';
+  sender: Sender | '';
   studentName: string;
+  studentPhone: string;
   studentAge: string;
   city: string;
   highSchool: string;
@@ -41,16 +47,19 @@ type ContactFormValues = Omit<ContactMessage, 'topic'> & {
   hpField: string;
 };
 
+// In the order shown, to find the first one with an error.
 const FIELD_ORDER: (keyof ContactFormValues)[] = [
+  'sender',
+  'name',
+  'studentName',
+  'email',
+  'phone',
   'studentAge',
   'city',
   'highSchool',
   'instructor',
   'permitDate',
-  'name',
-  'studentName',
-  'email',
-  'phone',
+  'studentPhone',
   'message'
 ];
 
@@ -77,7 +86,8 @@ const TOPIC_FIELD_PROPS: Record<
   city: { label: 'City or town', autoComplete: 'address-level2' },
   highSchool: { label: 'High school' },
   instructor: {
-    label: 'Your instructor',
+    label: 'Assigned instructor',
+    labelNote: '(if you have one)',
     as: 'select',
     children: (
       <>
@@ -92,8 +102,16 @@ const TOPIC_FIELD_PROPS: Record<
       </>
     )
   },
-  permitDate: { label: 'Date the permit was issued', placeholder: 'For example, June 1' }
+  permitDate: {
+    label: 'Date the permit was issued',
+    placeholder: `For example, January 5, ${new Date().getFullYear()}`
+  }
 };
+
+// For onInput, to format a phone number as it is typed.
+function formatPhoneInput(e: React.FormEvent<HTMLInputElement>) {
+  e.currentTarget.value = formatPhoneNumberOnChange(e.currentTarget.value);
+}
 
 function isRequiredFor(topic: unknown, field: TopicField) {
   return !!getContactTopic(topic)?.requiredFields.includes(field);
@@ -171,7 +189,32 @@ export default function ContactUsModal({
         'Please choose an option'
       )
       .required('Please choose an option'),
-    studentName: Yup.string().trim().max(100, 'Name is too long'),
+    sender: Yup.string().when('topic', ([topic], schema) =>
+      getStudentQuestions({ topic }).asksSender
+        ? schema
+            .oneOf(
+              senderChoices.map(choice => choice.value),
+              'Please choose one'
+            )
+            .required('Please choose one')
+        : schema
+    ),
+    // Questions that are not being asked are not checked, since their errors could not be seen.
+    studentName: Yup.string().when(['topic', 'sender'], ([topic, sender], schema) => {
+      const { asksStudentName, requiresStudentName } = getStudentQuestions({ topic, sender });
+      if (!asksStudentName) return schema;
+      const nameSchema = schema.trim().max(100, 'Name is too long');
+      return requiresStudentName ? nameSchema.required('Student’s name is required') : nameSchema;
+    }),
+    studentPhone: Yup.string().when(
+      ['topic', 'sender', 'instructor'],
+      ([topic, sender, instructor], schema) =>
+        getStudentQuestions({ topic, sender, instructor }).asksStudentPhone
+          ? schema
+              .transform(v => removeNonDigits(v))
+              .matches(/^\d{10}$/, { excludeEmptyString: true, message: 'Invalid phone number' })
+          : schema
+    ),
     studentAge: Yup.string().when('topic', ([topic], schema) =>
       isRequiredFor(topic, 'studentAge') ? schema.required('Student’s age is required') : schema
     ),
@@ -217,13 +260,16 @@ export default function ContactUsModal({
 
     // Send only the answers to the questions the chosen topic asks.
     const topicFields = getContactTopic(values.topic)?.fields ?? [];
+    const { asksSender, asksStudentName, asksStudentPhone } = getStudentQuestions(values);
     const payload = {
       topic: values.topic,
       name: values.name,
       email: values.email,
       phone: values.phone,
       message: values.message,
-      studentName: values.studentName,
+      ...(asksSender && { sender: values.sender }),
+      ...(asksStudentName && { studentName: values.studentName }),
+      ...(asksStudentPhone && { studentPhone: values.studentPhone }),
       hpField: values.hpField,
       ...Object.fromEntries(topicFields.map(field => [field, values[field]]))
     };
@@ -416,19 +462,21 @@ export default function ContactUsModal({
                 >
                   frequently asked questions
                 </button>
-                . Otherwise, send us a message with the contact form or reach us directly.
+                . Otherwise, send us a message or contact us directly.
               </div>
               <OutOfCountyNotice className={styles.notice} linkToContact={false} stacked />
               {contactInfo}
             </div>
             <div ref={contactFormRef} tabIndex={-1} className={styles.contactForm}>
               <h3 className={styles.sectionTitle}>
-                <span className={styles.span}>Contact form</span>
+                <span className={styles.span}>Send us a message</span>
               </h3>
               <Formik<ContactFormValues>
                 initialValues={{
                   topic: initialTopic,
+                  sender: '',
                   studentName: '',
+                  studentPhone: '',
                   studentAge: '',
                   city: '',
                   highSchool: '',
@@ -445,6 +493,7 @@ export default function ContactUsModal({
               >
                 {({ values }) => {
                   const topic = getContactTopic(values.topic);
+                  const questions = getStudentQuestions(values);
 
                   return (
                     <Form noValidate>
@@ -453,6 +502,35 @@ export default function ContactUsModal({
                       <TopicStep />
                       {topic && (
                         <>
+                          {questions.asksSender && <SenderField />}
+                          <div
+                            className={classNames({ [styles.formRow]: questions.asksStudentName })}
+                          >
+                            <FormField name="name" label="Your name" autoComplete="name" />
+                            {questions.asksStudentName && (
+                              <FormField
+                                name="studentName"
+                                label="Student’s name"
+                                labelNote={questions.requiresStudentName ? undefined : '(optional)'}
+                                autoComplete="off"
+                              />
+                            )}
+                          </div>
+                          <div className={styles.formRow}>
+                            <FormField
+                              name="email"
+                              label="Your email"
+                              type="email"
+                              autoComplete="email"
+                            />
+                            <FormField
+                              name="phone"
+                              label="Your phone"
+                              type="tel"
+                              autoComplete="tel-national"
+                              onInput={formatPhoneInput}
+                            />
+                          </div>
                           <div
                             className={classNames({
                               [styles.formRow]: topic.fields.length > 1,
@@ -470,34 +548,17 @@ export default function ContactUsModal({
                               />
                             ))}
                           </div>
-                          <div className={styles.formRow}>
-                            <FormField name="name" label="Your name" autoComplete="name" />
+                          {questions.asksStudentPhone && (
                             <FormField
-                              name="studentName"
-                              label="Student’s name"
-                              labelNote="(if not you)"
-                              autoComplete="off"
-                            />
-                          </div>
-                          <div className={styles.formRow}>
-                            <FormField
-                              name="email"
-                              label="Email"
-                              type="email"
-                              autoComplete="email"
-                            />
-                            <FormField
-                              name="phone"
-                              label="Phone"
+                              name="studentPhone"
+                              label="Student’s cell phone"
+                              labelNote="(optional)"
+                              hint="So the instructor can schedule drives with the student."
                               type="tel"
-                              autoComplete="tel-national"
-                              onInput={e => {
-                                e.currentTarget.value = formatPhoneNumberOnChange(
-                                  e.currentTarget.value
-                                );
-                              }}
+                              autoComplete="off"
+                              onInput={formatPhoneInput}
                             />
-                          </div>
+                          )}
                           <FormField
                             name="message"
                             label="Message"
@@ -531,8 +592,8 @@ export default function ContactUsModal({
                             <p className={styles.p}>
                               We respect your privacy and data. The information you provide is used
                               solely to respond to your message. By clicking “Send your message” you
-                              provide authorization to Responsible Driving LLC to contact you at the
-                              email or phone number you provide. See our{' '}
+                              provide authorization to Responsible Driving School LLC to contact you
+                              at the email or phone number you provide. See our{' '}
                               <a
                                 href="/privacy"
                                 target="_blank"

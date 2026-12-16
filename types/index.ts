@@ -1,4 +1,4 @@
-import type { ContactTopic } from '../constants/contactTopics';
+import type { ContactTopic, Sender } from '../constants/contactTopics';
 
 export type ContactMessage = {
   topic: ContactTopic;
@@ -6,7 +6,10 @@ export type ContactMessage = {
   email: string;
   phone: string;
   message: string;
+  // Not asked for every topic. See studentName in contactTopics.
+  sender?: Sender;
   studentName?: string;
+  studentPhone?: string;
   studentAge?: string;
   city?: string;
   highSchool?: string;

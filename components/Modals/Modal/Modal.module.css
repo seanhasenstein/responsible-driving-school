@@ -28,6 +28,8 @@
     box-shadow: 0 4px 4px 0 rgba(0, 0, 0, 0.25), 0 4px 6px -1px rgba(0, 0, 0, 0.1),
       0 2px 4px -2px rgba(0, 0, 0, 0.1);
     .modal {
+      /* Fills the container while its size is animated. */
+      flex: 1 1 auto;
       padding: 1.4rem;
       overflow-y: auto;
       background-color: #fafaf8;
@@ -35,5 +37,13 @@
       border-radius: 8px;
       box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.1);
     }
+  }
+}
+
+/* Near the top instead of centered, so that the title and close button stay put as the height
+   changes. Tall screens have room to bring it down a little. */
+@media (min-width: 600px) and (min-height: 900px) {
+  .modalOverlay {
+    padding-top: 8vh;
   }
 }
