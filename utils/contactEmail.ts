@@ -3,17 +3,27 @@ import type { ContactMessage } from '../types';
 
 import { formatPhoneNumber } from './index';
 
+// Always says something, so that the school never has to guess whether the sender is the student.
+function getStudentLine({ sender, studentName }: ContactMessage) {
+  if (sender === 'student') return 'Same person';
+  if (studentName) return studentName;
+  return sender === 'for-student' ? 'Name not given' : 'Not specified';
+}
+
 // The email the school receives for a contact form submission.
 export function buildContactEmail(message: ContactMessage, id: string) {
   const topic = getContactTopic(message.topic);
   const shortLabel = topic?.shortLabel ?? 'General question';
 
-  const details = [
-    `Topic: ${topic?.label ?? message.topic}`,
-    `Name: ${message.name}`,
+  const sender = [
+    `Sent by: ${message.name}`,
     `Email: ${message.email}`,
-    `Phone: ${formatPhoneNumber(message.phone)}`,
-    message.studentName && `Student's name: ${message.studentName}`,
+    `Phone: ${formatPhoneNumber(message.phone)}`
+  ];
+
+  const student = [
+    `Student: ${getStudentLine(message)}`,
+    message.studentPhone && `Student's cell: ${formatPhoneNumber(message.studentPhone)}`,
     message.studentAge && `Student's age: ${message.studentAge}`,
     message.city && `City or town: ${message.city}`,
     message.highSchool && `High school: ${message.highSchool}`,
@@ -25,7 +35,13 @@ export function buildContactEmail(message: ContactMessage, id: string) {
 
   return {
     subject: `${shortLabel}: ${message.name} [#${id}]`,
-    text: [heading, details.join('\n'), `Message:\n${message.message}`].join('\n\n')
+    text: [
+      heading,
+      `Reason: ${topic?.label ?? message.topic}`,
+      sender.join('\n'),
+      student.join('\n'),
+      `Message:\n${message.message}`
+    ].join('\n\n')
   };
 }
 

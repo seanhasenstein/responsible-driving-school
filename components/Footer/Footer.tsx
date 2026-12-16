@@ -93,7 +93,7 @@ export default function Footer() {
       </div>
       <div className={styles.legal}>
         <p className={styles.copyright}>
-          Copyright © {new Date().getFullYear()} Responsible Driving LLC.
+          Copyright © {new Date().getFullYear()} Responsible Driving School LLC.
         </p>
         <Link href="/privacy" className={styles.legalLink}>
           Privacy Policy

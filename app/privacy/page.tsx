@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
+import { ArrowLeftIcon } from '@heroicons/react/20/solid';
 
 import ContactModalProvider from '@/components/ContactModalProvider';
 import Header from '@/components/Header';
@@ -24,22 +26,27 @@ export default function PrivacyPolicy() {
     <ContactModalProvider>
       <Header />
       <main className={styles.privacy}>
+        <Link href="/" className={styles.homeLink}>
+          <ArrowLeftIcon className={styles.icon} aria-hidden="true" />
+          Back to home
+        </Link>
         <h1 className={styles.title}>Privacy Policy</h1>
         <p className={styles.effectiveDate}>Effective {effectiveDate}</p>
 
         <p className={styles.paragraph}>
-          Responsible Driving LLC, doing business as Responsible Driving School (“we”, “us”),
-          operates this website. This policy explains what information we collect through the
-          website, how we use it, and the choices you have.
+          Responsible Driving School LLC (“we”, “us”) operates this website. This policy explains
+          what information we collect through the website, how we use it, and the choices you have.
         </p>
 
         <h2 className={styles.heading}>Information we collect</h2>
         <p className={styles.paragraph}>
           <b className={styles.bold}>Information you give us.</b> When you send us a message through
           the contact form we collect your name, email address, phone number, the reason you are
-          contacting us and the message you write. We may also ask for the student’s name and,
-          depending on that reason, the student’s age, your city or town, the student’s high
-          school, their instructor or the date their permit was issued.
+          contacting us and the message you write. We may also ask whether you are the student, for
+          the student’s name and, depending on that reason, the student’s age, your city or town,
+          the student’s high school, their instructor or the date their permit was issued. To
+          schedule a first drive, we may ask for the student’s cell phone number so that the
+          instructor can schedule drives with the student.
         </p>
         <p className={styles.paragraph}>
           <b className={styles.bold}>Technical information.</b> The company that hosts this

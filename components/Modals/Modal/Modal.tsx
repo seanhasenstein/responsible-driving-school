@@ -6,6 +6,7 @@ import classNames from 'classnames';
 import usePreventBodyScroll from '@/hooks/usePreventBodyScroll';
 
 import styles from './Modal.module.css';
+import useAnimatedSize from '@/hooks/useAnimatedSize';
 import useDialogFocus from '@/hooks/useDialogFocus';
 import { useOutsideClick } from '@/hooks/useOutsideClick';
 import useEscapeKeyClick from '@/hooks/useEscapeKeyClick';
@@ -34,6 +35,7 @@ export default function Modal({
   useOutsideClick(modalRef, closeModal, disableOutsideClick);
   useEscapeKeyClick(closeModal);
   useDialogFocus(modalRef, isVisible);
+  useAnimatedSize(modalRef, isVisible);
 
   return (
     <div className={classNames(styles.modalOverlay, { [styles.isVisible]: isVisible })}>

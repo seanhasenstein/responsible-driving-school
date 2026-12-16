@@ -310,6 +310,62 @@
         margin: 2rem 0 0;
         display: grid;
         grid-template-columns: 1fr;
+      }
+      .senderField {
+        margin: 2rem 0 0;
+        padding: 0;
+        min-width: 0;
+        border: none;
+        .label {
+          padding: 0;
+        }
+        .senderOptions {
+          margin: 0.8rem 0 0;
+          display: grid;
+          grid-template-columns: minmax(0, 1fr);
+          gap: 0.6rem;
+        }
+        .senderOption {
+          padding: 1.2rem;
+          display: flex;
+          align-items: center;
+          gap: 0 0.9rem;
+          background-color: #fff;
+          border: 1px solid #d6d6d6;
+          border-radius: 4px;
+          font-family: var(--font-inter);
+          font-size: 1.4rem;
+          font-weight: 500;
+          line-height: 130%;
+          letter-spacing: -0.01em;
+          color: #0a0a0a;
+          cursor: pointer;
+          transition: background-color 0.15s ease, border-color 0.15s ease;
+          .radio {
+            flex-shrink: 0;
+            margin: 0;
+            height: 1.6rem;
+            width: 1.6rem;
+            accent-color: var(--primaryGreen);
+            cursor: pointer;
+            outline: none;
+          }
+          &:hover,
+          &.selected {
+            background-color: #f0f7ed;
+            border-color: var(--primaryGreen);
+          }
+          &.invalid {
+            border-color: #cf1717;
+          }
+          &:has(:focus-visible) {
+            outline: 2px solid var(--linkColor);
+            outline-offset: 2px;
+          }
+        }
+      }
+      .formItem,
+      .senderField {
         .label {
           font-family: var(--font-inter);
           font-size: 1.2rem;
@@ -459,6 +515,10 @@
             grid-column: 1 / -1;
           }
         }
+        .senderField .senderOptions {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 1.4rem;
+        }
         .formRow {
           display: grid;
           grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -466,7 +526,7 @@
           .formItem {
             align-content: start;
           }
-          /* Of three, the first takes the whole row until there is room for all of them. */
+          /* Of three, the first takes the whole row, to leave the others wide enough to type in. */
           &.three .formItem:first-child {
             grid-column: 1 / -1;
           }
@@ -485,12 +545,6 @@
           .textArea,
           .select {
             font-size: 1.4rem;
-          }
-        }
-        .formRow.three {
-          grid-template-columns: repeat(3, minmax(0, 1fr));
-          .formItem:first-child {
-            grid-column: auto;
           }
         }
       }
