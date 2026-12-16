@@ -3,25 +3,22 @@ type Review = {
   name: string;
 };
 
-// Quotes from the Google Business Profile, added once Al has approved them.
-// In production the section stays hidden while this list is empty.
-export const reviews: Review[] = [];
-
-// Stand-ins so the section can be seen while developing. Never shown in production.
-export const sampleReviews: Review[] = [
+// Quotes from the Google Business Profile, word for word. “…” marks a sentence that was left out.
+// The section is hidden while this list is empty.
+export const reviews: Review[] = [
   {
     quote:
-      'Sample review text, about the length of a typical review on the Google profile. It stands in for a real quote so the design of this section can be judged before the real ones are added.',
-    name: 'Reviewer A.'
+      'I will be recommending Al over and over again.\u00a0… It was very clear he does it to help teach our kids safe and responsible driving habits. Our child that Al taught passed his drivers test with only two points off. Al also went above and beyond to help us during the process of preparing.',
+    name: 'Arielle G.'
   },
   {
     quote:
-      'A second sample review, a little shorter than the first, so that uneven lengths can be seen side by side.',
-    name: 'Reviewer B.'
+      'Julie is incredibly patient and supportive and made learning to drive feel comfortable and stress-free. Thanks to Julie, our daughter passed her test and is fully prepared to be on the road. I’d highly recommend this school to anyone looking for a positive and professional learning experience!',
+    name: 'Lisa F.'
   },
   {
     quote:
-      'A third sample review that runs longer than the other two. Real reviews vary quite a bit in length, so this one carries on for another sentence or two to show how the section copes when one quote is noticeably longer than its neighbors.',
-    name: 'Reviewer C.'
+      'Al has been the driver instructor for both our children. He is easy and flexible to schedule with and makes pick ups and drop offs easy for our kids busy schedules. He made both our children feel very comfortable behind the wheel and they both went into their drivers’ tests prepared.',
+    name: 'Katie B.'
   }
 ];

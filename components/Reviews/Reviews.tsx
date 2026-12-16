@@ -2,7 +2,7 @@ import { ArrowTopRightOnSquareIcon, StarIcon } from '@heroicons/react/20/solid';
 
 import { googleRating, googleReviewsLink, googleWriteReviewLink } from '@/constants';
 
-import { reviews, sampleReviews } from './pageContent';
+import { reviews } from './pageContent';
 
 import styles from './Reviews.module.css';
 
@@ -17,10 +17,7 @@ function Stars() {
 }
 
 export default function Reviews() {
-  const isDevelopment = process.env.NODE_ENV === 'development';
-  const items = reviews.length > 0 ? reviews : isDevelopment ? sampleReviews : [];
-
-  if (items.length === 0) {
+  if (reviews.length === 0) {
     return null;
   }
 
@@ -45,7 +42,7 @@ export default function Reviews() {
         </span>
       </a>
       <div className={styles.grid}>
-        {items.map(review => (
+        {reviews.map(review => (
           <figure key={review.name} className={styles.review}>
             <Stars />
             <blockquote className={styles.quote}>“{review.quote}”</blockquote>
