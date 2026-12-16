@@ -3,10 +3,13 @@
 import React from 'react';
 import dynamic from 'next/dynamic';
 
+import { ContactTopic, getContactTopic } from '@/constants/contactTopics';
+
 const ContactUsModal = dynamic(() => import('../Modals/ContactUsModal'));
 
 type ContactModalContextValue = {
-  open: () => void;
+  // Pass a topic to open the form with it already chosen.
+  open: (topic?: ContactTopic) => void;
 };
 
 const ContactModalContext = React.createContext<ContactModalContextValue | null>(null);
@@ -25,13 +28,24 @@ type Props = {
 
 export default function ContactModalProvider({ children }: Props) {
   const [isVisible, setIsVisible] = React.useState(false);
-  const open = React.useCallback(() => setIsVisible(true), []);
+  const [initialTopic, setInitialTopic] = React.useState<ContactTopic | ''>('');
+  const [openCount, setOpenCount] = React.useState(0);
+  const open = React.useCallback((topic?: ContactTopic) => {
+    setInitialTopic(getContactTopic(topic)?.value ?? '');
+    setOpenCount(count => count + 1);
+    setIsVisible(true);
+  }, []);
   const value = React.useMemo(() => ({ open }), [open]);
 
   return (
     <ContactModalContext.Provider value={value}>
       {children}
-      <ContactUsModal isVisible={isVisible} setIsVisible={setIsVisible} />
+      <ContactUsModal
+        isVisible={isVisible}
+        setIsVisible={setIsVisible}
+        initialTopic={initialTopic}
+        openCount={openCount}
+      />
     </ContactModalContext.Provider>
   );
 }

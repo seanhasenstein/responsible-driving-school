@@ -1,0 +1,29 @@
+.rating {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0 0.7rem;
+  .stars {
+    display: flex;
+    gap: 0 0.1rem;
+    .star {
+      height: 1.5rem;
+      width: 1.5rem;
+      color: #e0a800;
+    }
+  }
+  .text {
+    font-family: var(--font-inter);
+    font-size: 1.2rem;
+    font-weight: 600;
+    line-height: 100%;
+    letter-spacing: -0.01em;
+    color: #262626;
+    text-decoration: underline;
+    text-underline-offset: 0.2rem;
+  }
+  &:hover .text {
+    color: #000;
+    text-decoration-thickness: 2px;
+  }
+}

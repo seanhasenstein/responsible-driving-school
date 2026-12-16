@@ -6,6 +6,7 @@ import classNames from 'classnames';
 import usePreventBodyScroll from '@/hooks/usePreventBodyScroll';
 
 import styles from './Modal.module.css';
+import useDialogFocus from '@/hooks/useDialogFocus';
 import { useOutsideClick } from '@/hooks/useOutsideClick';
 import useEscapeKeyClick from '@/hooks/useEscapeKeyClick';
 
@@ -15,6 +16,8 @@ type Props = {
   customModalClassName?: string;
   disableOutsideClick?: boolean;
   isVisible: boolean;
+  // Names the dialog for screen readers.
+  label: string;
 };
 
 export default function Modal({
@@ -22,17 +25,26 @@ export default function Modal({
   closeModal,
   customModalClassName,
   disableOutsideClick = false,
-  isVisible
+  isVisible,
+  label
 }: Props) {
   const modalRef = React.useRef<HTMLDivElement>(null);
 
   usePreventBodyScroll({ preventScroll: isVisible });
   useOutsideClick(modalRef, closeModal, disableOutsideClick);
   useEscapeKeyClick(closeModal);
+  useDialogFocus(modalRef, isVisible);
 
   return (
     <div className={classNames(styles.modalOverlay, { [styles.isVisible]: isVisible })}>
-      <div ref={modalRef} className={classNames(styles.modalContainer, customModalClassName)}>
+      <div
+        ref={modalRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label={label}
+        tabIndex={-1}
+        className={classNames(styles.modalContainer, customModalClassName)}
+      >
         <div className={styles.modal}>{children}</div>
       </div>
     </div>

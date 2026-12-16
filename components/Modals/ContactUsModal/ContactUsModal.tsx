@@ -1,26 +1,121 @@
 'use client';
 
 import React from 'react';
-import { XMarkIcon } from '@heroicons/react/20/solid';
-import { Formik, Form, Field, ErrorMessage, useFormikContext, FormikErrors } from 'formik';
+import classNames from 'classnames';
+import { ArrowLeftIcon, XMarkIcon } from '@heroicons/react/20/solid';
+import { Formik, Form, Field, useFormikContext, FormikErrors } from 'formik';
 import * as Yup from 'yup';
 
 import Modal from '../Modal';
+import FormField from './FormField';
+import TopicStep from './TopicStep';
 import ContactUsSuccess from '@/components/ContactUsSuccess';
 import ContactUsError from '@/components/ContactUsError';
+import { FaqGroups } from '@/components/Faqs';
+import OutOfCountyNotice from '@/components/OutOfCountyNotice';
 import LoadingSpinner from '@/components/UI/LoadingSpinner';
 
 import { email, formattedPhone, rawPhone } from '@/constants';
+import {
+  ContactTopic,
+  contactTopics,
+  getContactTopic,
+  instructorChoices,
+  studentAges,
+  TopicField
+} from '@/constants/contactTopics';
 import { formatPhoneNumberOnChange, removeNonDigits } from '@/utils';
 
 import { ContactMessage } from '@/types';
 
 import styles from './ContactUsModal.module.css';
 
-const FIELD_ORDER: (keyof ContactMessage)[] = ['name', 'email', 'phone', 'message'];
+type ContactFormValues = Omit<ContactMessage, 'topic'> & {
+  topic: ContactTopic | '';
+  studentName: string;
+  studentAge: string;
+  city: string;
+  highSchool: string;
+  instructor: string;
+  permitDate: string;
+  hpField: string;
+};
+
+const FIELD_ORDER: (keyof ContactFormValues)[] = [
+  'studentAge',
+  'city',
+  'highSchool',
+  'instructor',
+  'permitDate',
+  'name',
+  'studentName',
+  'email',
+  'phone',
+  'message'
+];
+
+const TOPIC_FIELD_PROPS: Record<
+  TopicField,
+  Omit<React.ComponentProps<typeof FormField>, 'name'>
+> = {
+  studentAge: {
+    label: 'Student’s age',
+    as: 'select',
+    children: (
+      <>
+        <option value="" disabled>
+          Choose an age
+        </option>
+        {studentAges.map(age => (
+          <option key={age} value={age}>
+            {age}
+          </option>
+        ))}
+      </>
+    )
+  },
+  city: { label: 'City or town', autoComplete: 'address-level2' },
+  highSchool: { label: 'High school' },
+  instructor: {
+    label: 'Your instructor',
+    as: 'select',
+    children: (
+      <>
+        <option value="" disabled>
+          Choose an instructor
+        </option>
+        {instructorChoices.map(choice => (
+          <option key={choice} value={choice}>
+            {choice}
+          </option>
+        ))}
+      </>
+    )
+  },
+  permitDate: { label: 'Date the permit was issued', placeholder: 'For example, June 1' }
+};
+
+function isRequiredFor(topic: unknown, field: TopicField) {
+  return !!getContactTopic(topic)?.requiredFields.includes(field);
+}
+
+// Chooses the topic when the modal is opened from a link that names one.
+function PreselectTopic({ topic, openCount }: { topic: ContactTopic | ''; openCount: number }) {
+  const { setFieldValue, setTouched } = useFormikContext<ContactFormValues>();
+
+  React.useEffect(() => {
+    if (topic) {
+      setTouched({}, false);
+      setFieldValue('topic', topic, false);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [topic, openCount]);
+
+  return null;
+}
 
 function ScrollToFirstError() {
-  const { errors, submitCount, isValidating } = useFormikContext<ContactMessage>();
+  const { errors, submitCount, isValidating } = useFormikContext<ContactFormValues>();
   const lastHandledSubmitCount = React.useRef(0);
 
   React.useEffect(() => {
@@ -29,7 +124,7 @@ function ScrollToFirstError() {
     lastHandledSubmitCount.current = submitCount;
 
     const firstErrorField = FIELD_ORDER.find(
-      field => (errors as FormikErrors<ContactMessage>)[field]
+      field => (errors as FormikErrors<ContactFormValues>)[field]
     );
     if (!firstErrorField) return;
 
@@ -47,20 +142,44 @@ function ScrollToFirstError() {
 type Props = {
   isVisible: boolean;
   setIsVisible: (isVisible: boolean) => void;
+  initialTopic?: ContactTopic | '';
+  // Goes up each time something asks for the form, even while the modal is already open.
+  openCount?: number;
 };
 
-export default function ContactUsModal({ isVisible, setIsVisible }: Props) {
+export default function ContactUsModal({
+  isVisible,
+  setIsVisible,
+  initialTopic = '',
+  openCount = 0
+}: Props) {
   const [status, setStatus] = React.useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const [referenceId, setReferenceId] = React.useState<string | null>(null);
+  const [isFaqsShown, setIsFaqsShown] = React.useState(false);
 
-  const phoneRef = React.useRef<HTMLInputElement>(null);
+  const faqButtonRef = React.useRef<HTMLButtonElement>(null);
+  const backButtonRef = React.useRef<HTMLButtonElement>(null);
+  const contactFormRef = React.useRef<HTMLDivElement>(null);
+  const faqsViewRef = React.useRef<HTMLDivElement>(null);
+  // What to focus once the modal has switched between the form and the FAQs.
+  const switchFocusRef = React.useRef<React.RefObject<HTMLElement | null> | null>(null);
 
   const validationSchema = Yup.object().shape({
+    topic: Yup.string()
+      .oneOf(
+        contactTopics.map(topic => topic.value),
+        'Please choose an option'
+      )
+      .required('Please choose an option'),
+    studentName: Yup.string().trim().max(100, 'Name is too long'),
+    studentAge: Yup.string().when('topic', ([topic], schema) =>
+      isRequiredFor(topic, 'studentAge') ? schema.required('Student’s age is required') : schema
+    ),
     name: Yup.string()
       .trim()
       .min(2, 'Name is too short')
       .max(100, 'Name is too long')
-      .required('Name is required'),
+      .required('Your name is required'),
     email: Yup.string()
       .trim()
       .email('Invalid email')
@@ -73,6 +192,14 @@ export default function ContactUsModal({ isVisible, setIsVisible }: Props) {
         message: 'Invalid phone number'
       })
       .required('Phone is required'),
+    city: Yup.string()
+      .trim()
+      .max(100, 'City or town is too long')
+      .when('topic', ([topic], schema) =>
+        isRequiredFor(topic, 'city') ? schema.required('City or town is required') : schema
+      ),
+    highSchool: Yup.string().trim().max(100, 'High school is too long'),
+    permitDate: Yup.string().trim().max(100, 'Date is too long'),
     message: Yup.string()
       .trim()
       .max(2000, 'Message is too long')
@@ -85,15 +212,28 @@ export default function ContactUsModal({ isVisible, setIsVisible }: Props) {
     hpField: Yup.string()
   });
 
-  const handleSubmit = (values: ContactMessage) => {
+  const handleSubmit = (values: ContactFormValues) => {
     setStatus('loading');
+
+    // Send only the answers to the questions the chosen topic asks.
+    const topicFields = getContactTopic(values.topic)?.fields ?? [];
+    const payload = {
+      topic: values.topic,
+      name: values.name,
+      email: values.email,
+      phone: values.phone,
+      message: values.message,
+      studentName: values.studentName,
+      hpField: values.hpField,
+      ...Object.fromEntries(topicFields.map(field => [field, values[field]]))
+    };
 
     fetch('/api/contact', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify(values)
+      body: JSON.stringify(payload)
     })
       .then(async response => {
         if (!response.ok) {
@@ -114,6 +254,12 @@ export default function ContactUsModal({ isVisible, setIsVisible }: Props) {
     setIsVisible(false);
   };
 
+  const switchView = (showFaqs: boolean, focusRef: React.RefObject<HTMLElement | null>) => {
+    switchFocusRef.current = focusRef;
+    setIsFaqsShown(showFaqs);
+  };
+
+  // After a message is sent there is no form to come back to, so go to the FAQs on the page.
   const handleFaqClick = () => {
     const faqsSection = document.getElementById('faqs');
     if (faqsSection) {
@@ -128,151 +274,283 @@ export default function ContactUsModal({ isVisible, setIsVisible }: Props) {
     if (!isVisible) {
       setStatus('idle');
       setReferenceId(null);
+      setIsFaqsShown(false);
     }
   }, [isVisible]);
 
+  // A contact link inside the FAQs asks for the form while the modal is open.
+  React.useEffect(() => {
+    if (isFaqsShown) switchView(false, contactFormRef);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openCount]);
+
+  React.useEffect(() => {
+    const el = switchFocusRef.current?.current;
+    switchFocusRef.current = null;
+    if (!el) return;
+    el.focus({ preventScroll: true });
+    // The scroll position carries over from the other view.
+    if (isFaqsShown) {
+      faqsViewRef.current?.scrollIntoView({ block: 'start' });
+    } else {
+      el.scrollIntoView({ block: el === contactFormRef.current ? 'start' : 'center' });
+    }
+  }, [isFaqsShown]);
+
+  const contactInfo = (
+    <div className={styles.contactInfo}>
+      <h3 className={styles.sectionTitle}>
+        <span className={styles.span}>Contact us directly</span>
+      </h3>
+      <p className={styles.name}>Al Holzheimer</p>
+      <div className={styles.row}>
+        <div>
+          <p className={styles.phone}>
+            <a href={`tel:${rawPhone}`} className={styles.link}>
+              {formattedPhone}
+            </a>
+          </p>
+          <p className={styles.email}>
+            <a href={`mailto:${email}`} className={styles.link}>
+              {email}
+            </a>
+          </p>
+        </div>
+        <div>
+          <p className={styles.address}>
+            525 N 6th Street
+            <br />
+            Oostburg, WI 53070
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+
   return (
-    <Modal {...{ isVisible, customModalClassName: styles.modal, closeModal, disableOutsideClick }}>
+    <Modal
+      {...{ isVisible, closeModal, disableOutsideClick }}
+      label={isFaqsShown ? 'Frequently asked questions' : 'Contact us'}
+      customModalClassName={classNames(styles.modal, {
+        [styles.narrow]: status === 'success' || status === 'error'
+      })}
+    >
       {status === 'success' ? (
         <ContactUsSuccess {...{ closeModal, referenceId, onFaqClick: handleFaqClick }} />
       ) : null}
-      {status === 'error' ? <ContactUsError {...{ closeModal }} /> : null}
-      {status !== 'success' && status !== 'error' ? (
-        <div className={styles.contactUsModal}>
+      {status === 'error' ? (
+        <ContactUsError {...{ closeModal, onRetry: () => setStatus('idle') }} />
+      ) : null}
+      {isFaqsShown ? (
+        <div ref={faqsViewRef} className={styles.contactUsModal}>
           <div className={styles.header}>
-            <h3 className={styles.title}>Contact Us</h3>
-            <button type="button" className={styles.closeButton} onClick={closeModal}>
-              <XMarkIcon className={styles.xIcon} />
+            <div>
+              <button
+                ref={backButtonRef}
+                type="button"
+                className={styles.backButton}
+                onClick={() => switchView(false, faqButtonRef)}
+              >
+                <ArrowLeftIcon className={styles.arrowIcon} aria-hidden="true" />
+                Back to contact form
+              </button>
+              <h3 className={styles.title}>Frequently asked questions</h3>
+            </div>
+            <button
+              type="button"
+              className={styles.closeButton}
+              onClick={closeModal}
+              aria-label="Close"
+            >
+              <XMarkIcon className={styles.xIcon} aria-hidden="true" />
             </button>
           </div>
-          <div className={styles.description}>
-            You might find what you're looking for in our{' '}
-            <button type="button" onClick={handleFaqClick} className={styles.faqButton}>
-              frequently asked questions
-            </button>
-            . Otherwise, you can contact us by using the contact form or information below.
-          </div>
-          <div className={styles.contactInfo}>
-            <h3 className={styles.sectionTitle}>
-              <span className={styles.span}>Contact us directly</span>
-            </h3>
-            <p className={styles.name}>Al Holzheimer</p>
-            <div className={styles.row}>
-              <div>
-                <p className={styles.phone}>
-                  <a href={`tel:${rawPhone}`} className={styles.link}>
-                    {formattedPhone}
-                  </a>
-                </p>
-                <p className={styles.email}>
-                  <a href={email} className={styles.link}>
-                    {email}
-                  </a>
-                </p>
+          <div className={styles.body}>
+            <div className={styles.faqsIntro}>
+              <div className={styles.description}>
+                Here are some questions that we get asked often. If you don't see what you're
+                looking for, please don't hesitate to{' '}
+                <button
+                  type="button"
+                  onClick={() => switchView(false, contactFormRef)}
+                  className={styles.faqButton}
+                >
+                  contact us
+                </button>
+                .
               </div>
-              <div>
-                <p className={styles.address}>
-                  525 N 6th Street
-                  <br />
-                  Oostburg, WI 53070
-                </p>
-              </div>
+              {contactInfo}
+            </div>
+            <div className={styles.faqs}>
+              <FaqGroups />
             </div>
           </div>
-          <div className={styles.contactForm}>
-            <h3 className={styles.sectionTitle}>
-              <span className={styles.span}>Contact form</span>
-            </h3>
-            <Formik
-              initialValues={{
-                name: '',
-                email: '',
-                phone: '',
-                message: '',
-                hpField: ''
-              }}
-              validationSchema={validationSchema}
-              onSubmit={handleSubmit}
+        </div>
+      ) : null}
+      {/* Only hidden by the FAQs or an error, so that what was typed is kept. */}
+      {status !== 'success' ? (
+        <div className={styles.contactUsModal} hidden={status === 'error' || isFaqsShown}>
+          <div className={styles.header}>
+            <div>
+              <p className={styles.schoolName}>Responsible Driving School</p>
+              <h3 className={styles.title}>Contact us</h3>
+            </div>
+            <button
+              type="button"
+              className={styles.closeButton}
+              onClick={closeModal}
+              aria-label="Close"
             >
-              {() => (
-                <Form>
-                  <ScrollToFirstError />
-                  <div className={styles.formItem}>
-                    <label htmlFor="name" className={styles.label}>
-                      Name
-                    </label>
-                    <Field id="name" name="name" type="text" className={styles.textInput} />
-                    <ErrorMessage name="name" component="div" className={styles.validationError} />
-                  </div>
-                  <div className={styles.formItem}>
-                    <label htmlFor="email" className={styles.label}>
-                      Email
-                    </label>
-                    <Field id="email" name="email" type="text" className={styles.textInput} />
-                    <ErrorMessage name="email" component="div" className={styles.validationError} />
-                  </div>
-                  <div className={styles.formItem}>
-                    <label htmlFor="phone" className={styles.label}>
-                      Phone
-                    </label>
-                    <Field
-                      id="phone"
-                      name="phone"
-                      type="text"
-                      ref={phoneRef}
-                      onInput={(e: React.ChangeEvent<HTMLInputElement>) => {
-                        if (phoneRef.current) {
-                          phoneRef.current.value = formatPhoneNumberOnChange(e.target.value);
-                        }
-                      }}
-                      className={styles.textInput}
-                    />
-                    <ErrorMessage name="phone" component="div" className={styles.validationError} />
-                  </div>
-                  <div className={styles.formItem}>
-                    <label htmlFor="message" className={styles.label}>
-                      Message
-                    </label>
-                    <Field id="message" name="message" as="textarea" className={styles.textArea} />
-                    <ErrorMessage
-                      name="message"
-                      component="div"
-                      className={styles.validationError}
-                    />
-                  </div>
-                  <div aria-hidden="true" className={styles.hpField}>
-                    <label htmlFor="hpField">Do not fill this out</label>
-                    <Field
-                      id="hpField"
-                      name="hpField"
-                      type="text"
-                      tabIndex={-1}
-                      autoComplete="off"
-                    />
-                  </div>
-                  <button
-                    type="submit"
-                    disabled={status === 'loading'}
-                    className={styles.submitButton}
-                  >
-                    {status === 'loading' ? <LoadingSpinner /> : 'Send your message'}
-                  </button>
-                  <div className={styles.disclaimers}>
-                    <p className={styles.p}>
-                      For urgent matters regarding scheduled behind-the-wheels, please call us
-                      directly at {formattedPhone}. Otherwise, we will respond to your message as
-                      soon as we can.
-                    </p>
-                    <p className={styles.p}>
-                      We respect your privacy and data. The information you provide is used solely
-                      to respond to your message. By clicking “Send your message” you provide
-                      authorization to Responsible Driving LLC to contact you at the email or phone
-                      number you provide.
-                    </p>
-                  </div>
-                </Form>
-              )}
-            </Formik>
+              <XMarkIcon className={styles.xIcon} aria-hidden="true" />
+            </button>
+          </div>
+          <div className={styles.body}>
+            <div className={styles.intro}>
+              <div className={styles.description}>
+                You might find what you're looking for in our{' '}
+                <button
+                  ref={faqButtonRef}
+                  type="button"
+                  onClick={() => switchView(true, backButtonRef)}
+                  className={styles.faqButton}
+                >
+                  frequently asked questions
+                </button>
+                . Otherwise, send us a message with the contact form or reach us directly.
+              </div>
+              <OutOfCountyNotice className={styles.notice} linkToContact={false} stacked />
+              {contactInfo}
+            </div>
+            <div ref={contactFormRef} tabIndex={-1} className={styles.contactForm}>
+              <h3 className={styles.sectionTitle}>
+                <span className={styles.span}>Contact form</span>
+              </h3>
+              <Formik<ContactFormValues>
+                initialValues={{
+                  topic: initialTopic,
+                  studentName: '',
+                  studentAge: '',
+                  city: '',
+                  highSchool: '',
+                  instructor: '',
+                  permitDate: '',
+                  name: '',
+                  email: '',
+                  phone: '',
+                  message: '',
+                  hpField: ''
+                }}
+                validationSchema={validationSchema}
+                onSubmit={handleSubmit}
+              >
+                {({ values }) => {
+                  const topic = getContactTopic(values.topic);
+
+                  return (
+                    <Form noValidate>
+                      <PreselectTopic topic={initialTopic} openCount={openCount} />
+                      <ScrollToFirstError />
+                      <TopicStep />
+                      {topic && (
+                        <>
+                          <div
+                            className={classNames({
+                              [styles.formRow]: topic.fields.length > 1,
+                              [styles.three]: topic.fields.length === 3
+                            })}
+                          >
+                            {topic.fields.map(field => (
+                              <FormField
+                                key={field}
+                                name={field}
+                                labelNote={
+                                  topic.requiredFields.includes(field) ? undefined : '(optional)'
+                                }
+                                {...TOPIC_FIELD_PROPS[field]}
+                              />
+                            ))}
+                          </div>
+                          <div className={styles.formRow}>
+                            <FormField name="name" label="Your name" autoComplete="name" />
+                            <FormField
+                              name="studentName"
+                              label="Student’s name"
+                              labelNote="(if not you)"
+                              autoComplete="off"
+                            />
+                          </div>
+                          <div className={styles.formRow}>
+                            <FormField
+                              name="email"
+                              label="Email"
+                              type="email"
+                              autoComplete="email"
+                            />
+                            <FormField
+                              name="phone"
+                              label="Phone"
+                              type="tel"
+                              autoComplete="tel-national"
+                              onInput={e => {
+                                e.currentTarget.value = formatPhoneNumberOnChange(
+                                  e.currentTarget.value
+                                );
+                              }}
+                            />
+                          </div>
+                          <FormField
+                            name="message"
+                            label="Message"
+                            hint={topic.messageHint}
+                            as="textarea"
+                          />
+                          <div aria-hidden="true" className={styles.hpField}>
+                            <label htmlFor="hpField">Do not fill this out</label>
+                            <Field
+                              id="hpField"
+                              name="hpField"
+                              type="text"
+                              tabIndex={-1}
+                              autoComplete="off"
+                            />
+                          </div>
+                          <button
+                            type="submit"
+                            disabled={status === 'loading'}
+                            aria-label={status === 'loading' ? 'Sending your message' : undefined}
+                            className={styles.submitButton}
+                          >
+                            {status === 'loading' ? <LoadingSpinner /> : 'Send your message'}
+                          </button>
+                          <div className={styles.disclaimers}>
+                            <p className={styles.p}>
+                              For urgent matters about a scheduled drive, please contact your
+                              instructor or call us at {formattedPhone}. Otherwise, we will respond
+                              to your message as soon as we can.
+                            </p>
+                            <p className={styles.p}>
+                              We respect your privacy and data. The information you provide is used
+                              solely to respond to your message. By clicking “Send your message” you
+                              provide authorization to Responsible Driving LLC to contact you at the
+                              email or phone number you provide. See our{' '}
+                              <a
+                                href="/privacy"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className={styles.privacyLink}
+                              >
+                                Privacy Policy
+                              </a>
+                              .
+                            </p>
+                          </div>
+                        </>
+                      )}
+                    </Form>
+                  );
+                }}
+              </Formik>
+            </div>
           </div>
         </div>
       ) : null}

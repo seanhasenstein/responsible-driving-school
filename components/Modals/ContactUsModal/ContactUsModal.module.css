@@ -1,22 +1,49 @@
+/* Plays when the modal switches between steps, or between the form and the FAQs. */
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(0.8rem);
+  }
+}
+
 .modal {
+  width: 100%;
   max-width: 45rem;
   .contactUsModal {
+    scroll-margin-top: 1.4rem;
     .header {
-      padding: 0 0 1.8rem;
+      /* Stays in view while the form scrolls. The offsets cover the modal's own padding. */
+      position: sticky;
+      top: -1.4rem;
+      z-index: 3;
+      margin: -1.4rem 0 0;
+      padding: 1.4rem 0;
+      background-color: #fafaf8;
       border-bottom: 1px solid #d6d6d6;
       display: flex;
       justify-content: space-between;
-      align-items: flex-end;
-      .title {
+      align-items: center;
+      /* The line above the title is the school's name on the form and the way back on the FAQs. */
+      .schoolName,
+      .backButton {
         font-family: var(--font-inter);
-        font-size: 2rem;
+        font-size: 1.3rem;
+        font-weight: 500;
+        line-height: 1.8rem;
+        letter-spacing: -0.01em;
+        color: #525252;
+      }
+      .title {
+        margin: 0.3rem 0 0;
+        font-family: var(--font-inter);
+        font-size: 1.8rem;
         font-weight: 800;
-        line-height: 100%;
+        line-height: 120%;
         letter-spacing: -0.01em;
         color: #0a0a0a;
       }
       .closeButton {
-        padding: 0.3rem;
+        padding: 0.7rem;
         display: flex;
         justify-content: center;
         align-items: center;
@@ -39,6 +66,37 @@
         }
       }
     }
+    .backButton {
+      /* Extra room to tap that does not move the text. */
+      margin: -0.8rem 0 -0.8rem -0.8rem;
+      padding: 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 0 0.5rem;
+      background-color: transparent;
+      border: none;
+      border-radius: 4px;
+      .arrowIcon {
+        flex-shrink: 0;
+        height: 1.6rem;
+        width: 1.6rem;
+      }
+      &:hover {
+        color: #0a0a0a;
+        text-decoration: underline;
+      }
+      &:focus-visible {
+        outline: 2px solid var(--linkColor);
+        outline-offset: -4px;
+      }
+    }
+    /* On small screens the contact details are left out, to get to the questions sooner. */
+    .faqsIntro .contactInfo {
+      display: none;
+    }
+    .faqs {
+      --openedFaqBackground: #fff;
+    }
     .description {
       margin: 1.6rem 0 0;
       font-family: var(--font-inter);
@@ -60,6 +118,9 @@
         color: var(--linkColor);
         text-decoration: underline;
       }
+    }
+    .notice {
+      margin: 1.6rem 0 0;
     }
     .sectionTitle {
       position: relative;
@@ -119,6 +180,132 @@
 
     .contactForm {
       margin: 3.2rem 0 0;
+      outline: none;
+      scroll-margin-top: 9.6rem;
+      .topicStep {
+        margin: 2rem 0 0;
+        /* Clears the sticky header when it is scrolled into view. */
+        scroll-margin: 7.2rem 0 2rem;
+        .question {
+          font-family: var(--font-inter);
+          font-size: 1.4rem;
+          font-weight: 600;
+          line-height: 130%;
+          letter-spacing: -0.01em;
+          color: #0a0a0a;
+        }
+        .topicOptions {
+          margin: 1rem 0 0;
+          display: grid;
+          grid-template-columns: 1fr;
+          gap: 0.6rem;
+        }
+        .topicOption,
+        .chosenTopic {
+          padding: 1.1rem 1.2rem;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          gap: 0 1rem;
+          width: 100%;
+          text-align: left;
+          background-color: #fff;
+          border: 1px solid #d6d6d6;
+          border-radius: 4px;
+          .topicLabel,
+          .topicNote {
+            display: block;
+            font-family: var(--font-inter);
+            letter-spacing: -0.01em;
+          }
+          .topicLabel {
+            font-size: 1.4rem;
+            font-weight: 600;
+            line-height: 130%;
+            color: #000;
+          }
+          .topicNote {
+            margin: 0.2rem 0 0;
+            font-size: 1.2rem;
+            font-weight: 400;
+            line-height: 130%;
+            color: #5b5b5b;
+          }
+        }
+        .topicOption {
+          cursor: pointer;
+          transition: background-color 0.15s ease, border-color 0.15s ease;
+          .chevron {
+            flex-shrink: 0;
+            height: 1.8rem;
+            width: 1.8rem;
+            color: #737373;
+            transition: color 0.15s ease;
+          }
+          &:hover {
+            background-color: #f0f7ed;
+            border-color: var(--primaryGreen);
+            .chevron {
+              color: var(--primaryGreen);
+            }
+          }
+          &:focus-visible {
+            outline: 2px solid var(--linkColor);
+            outline-offset: 2px;
+          }
+        }
+        .chosenTopic {
+          margin: 1rem 0 0;
+          background-color: #f0f7ed;
+          border-color: var(--primaryGreen);
+          .topicLabel {
+            color: #0a2405;
+          }
+          .topicNote {
+            color: #3d5c33;
+          }
+          .changeButton {
+            margin: -0.6rem -0.8rem;
+            padding: 1rem 0.8rem;
+            flex-shrink: 0;
+            background-color: transparent;
+            border: none;
+            border-radius: 4px;
+            font-family: var(--font-inter);
+            font-size: 1.4rem;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            color: var(--primaryGreenHover);
+            text-decoration: underline;
+            cursor: pointer;
+            &:hover {
+              color: #0a2405;
+            }
+            &:focus-visible {
+              outline: 2px solid var(--linkColor);
+              outline-offset: -2px;
+            }
+          }
+        }
+        .topicTip {
+          margin: 1rem 0 0;
+          font-family: var(--font-inter);
+          font-size: 1.3rem;
+          font-weight: 400;
+          line-height: 150%;
+          letter-spacing: -0.01em;
+          color: #404040;
+          .tipBold {
+            font-weight: 600;
+            color: #0a0a0a;
+          }
+          .tipLink {
+            color: var(--linkColor);
+            text-decoration: underline;
+            white-space: nowrap;
+          }
+        }
+      }
       .formItem {
         margin: 2rem 0 0;
         display: grid;
@@ -130,16 +317,52 @@
           line-height: 100%;
           letter-spacing: -0.01em;
           color: #0a0a0a;
+          .optional {
+            font-weight: 400;
+            color: #5b5b5b;
+          }
+        }
+        .hint {
+          margin: 0.6rem 0 0;
+          font-family: var(--font-inter);
+          font-size: 1.2rem;
+          font-weight: 400;
+          line-height: 140%;
+          letter-spacing: -0.01em;
+          color: #5b5b5b;
         }
         .textInput,
-        .textArea {
+        .textArea,
+        .select {
           margin: 0.8rem 0 0;
           padding: 1.2rem;
+          width: 100%;
+          min-width: 0;
           background-color: #fff;
           border: 1px solid #d6d6d6;
           border-radius: 4px;
           font-family: var(--font-inter);
           font-size: 1.6rem;
+          color: #0a0a0a;
+          &::placeholder {
+            color: #6b6b6b;
+          }
+          &[aria-invalid='true'] {
+            border-color: #cf1717;
+          }
+        }
+        .select {
+          padding-right: 3.6rem;
+          appearance: none;
+          background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%23525252'%3E%3Cpath fill-rule='evenodd' d='M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z' clip-rule='evenodd'/%3E%3C/svg%3E");
+          background-repeat: no-repeat;
+          background-position: right 1rem center;
+          background-size: 2rem 2rem;
+          text-overflow: ellipsis;
+          cursor: pointer;
+          &.placeholder {
+            color: #6b6b6b;
+          }
         }
         .textArea {
           resize: vertical;
@@ -160,9 +383,9 @@
       }
       .submitButton {
         position: relative;
-        margin: 1.6rem 0 0;
+        margin: 2rem 0 0;
         padding: 0;
-        height: 3.4rem;
+        height: 4.4rem;
         width: 100%;
         display: flex;
         justify-content: center;
@@ -172,7 +395,7 @@
         border: none;
         border-radius: 4px;
         font-family: var(--font-inter);
-        font-size: 1.2rem;
+        font-size: 1.4rem;
         font-weight: 600;
         line-height: 100%;
         letter-spacing: -0.01em;
@@ -183,17 +406,21 @@
         }
       }
       .disclaimers {
-        margin: 4rem 0 0;
+        margin: 2.4rem 0 0;
         display: flex;
         flex-direction: column;
         gap: 1.2rem 0;
         .p {
           font-family: var(--font-inter);
-          font-size: 1rem;
+          font-size: 1.2rem;
           font-weight: 400;
           line-height: 150%;
           letter-spacing: -0.01em;
           color: #4b5563;
+          .privacyLink {
+            color: var(--linkColor);
+            text-decoration: underline;
+          }
         }
       }
     }
@@ -206,8 +433,43 @@
       .contactInfo {
         .row {
           flex-direction: row;
+          flex-wrap: wrap;
           justify-content: space-between;
-          gap: 0;
+          gap: 1.6rem;
+        }
+      }
+    }
+  }
+}
+
+@media (min-width: 600px) {
+  .modal {
+    max-width: 60rem;
+    .contactUsModal {
+      .header .title {
+        font-size: 2rem;
+      }
+      .contactForm {
+        .topicStep {
+          .topicOptions {
+            grid-template-columns: 1fr 1fr;
+          }
+          /* The odd option out takes the whole last row. */
+          .topicOption:last-child:nth-child(odd) {
+            grid-column: 1 / -1;
+          }
+        }
+        .formRow {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 0 1.4rem;
+          .formItem {
+            align-content: start;
+          }
+          /* Of three, the first takes the whole row until there is room for all of them. */
+          &.three .formItem:first-child {
+            grid-column: 1 / -1;
+          }
         }
       }
     }
@@ -220,11 +482,105 @@
       .contactForm {
         .formItem {
           .textInput,
-          .textArea {
+          .textArea,
+          .select {
             font-size: 1.4rem;
           }
         }
+        .formRow.three {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          .formItem:first-child {
+            grid-column: auto;
+          }
+        }
       }
+    }
+  }
+}
+
+/* Two columns: contact details on the left, the form on the right. */
+@media (min-width: 900px) {
+  .modal {
+    max-width: 98rem;
+    .contactUsModal {
+      padding: 0.6rem;
+      .header {
+        margin: -2rem 0 0;
+        padding: 1.8rem 0;
+      }
+      .body {
+        display: grid;
+        grid-template-columns: 29rem minmax(0, 1fr);
+        gap: 0 3.2rem;
+      }
+      .intro,
+      .faqsIntro {
+        align-self: start;
+        margin: 2.4rem 0 0;
+        padding: 0 0 0.6rem;
+      }
+      .intro .description,
+      .faqsIntro .description {
+        margin: 0;
+      }
+      .faqsIntro .contactInfo {
+        display: block;
+      }
+      .contactInfo {
+        .row {
+          flex-direction: column;
+          gap: 1.4rem 0;
+        }
+      }
+      .contactForm,
+      .faqs {
+        margin: 2.4rem 0 0;
+        padding: 0 0 0 3.2rem;
+        border-left: 1px solid #d6d6d6;
+      }
+      .faqs > * {
+        margin-top: 0;
+      }
+      /* The topics grow to fill the height of the contact details next to them. */
+      .contactForm:has(.topicOptions) {
+        display: flex;
+        flex-direction: column;
+        form,
+        .topicStep {
+          flex: 1;
+          display: flex;
+          flex-direction: column;
+        }
+        .topicOptions {
+          flex: 1;
+          grid-auto-rows: 1fr;
+        }
+      }
+    }
+  }
+}
+
+/* The success and error screens. */
+.modal.narrow {
+  max-width: 45rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .modal .contactUsModal {
+    .body,
+    .topicStep {
+      animation: fadeUp 220ms ease-out;
+    }
+  }
+}
+
+/* Keeps the contact details in view next to a long form or the FAQs. */
+@media (min-width: 900px) and (min-height: 600px) {
+  .modal .contactUsModal {
+    .intro,
+    .faqsIntro {
+      position: sticky;
+      top: 9.2rem;
     }
   }
 }

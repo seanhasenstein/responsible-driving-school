@@ -8,12 +8,13 @@ import { useContactModal } from '@/components/ContactModalProvider';
 import styles from './Hero.module.css';
 
 export default function Hero() {
-  const { open: handleContactUsClick } = useContactModal();
+  const { open } = useContactModal();
+  const handleContactUsClick = () => open();
 
-  const handleFaqsClick = () => {
-    const faqsSection = document.getElementById('faqs');
-    if (faqsSection) {
-      faqsSection.scrollIntoView({ behavior: 'smooth' });
+  const handleGetStartedClick = () => {
+    const getStartedSection = document.getElementById('getStarted');
+    if (getStartedSection) {
+      getStartedSection.scrollIntoView({ behavior: 'smooth' });
     }
   };
 
@@ -28,12 +29,16 @@ export default function Hero() {
         Welcome to one of Sheboygan County's <br className={styles.lineBreak} />
         top driver education programs, with 25+ years
         <br className={styles.lineBreak} /> of{' '}
-        <span className={styles.underline}>online drivers education instruction</span> and{' '}
-        <span className={styles.underline}>behind-the-wheel training</span>.
+        <a href="#getStarted" className={styles.link}>
+          online drivers education instruction
+        </a> and{' '}
+        <a href="#getStarted" className={styles.link}>
+          behind-the-wheel training
+        </a>.
       </h2>
       <div className={styles.actions}>
-        <button type="button" className={styles.primaryButton} onClick={handleFaqsClick}>
-          FAQs
+        <button type="button" className={styles.primaryButton} onClick={handleGetStartedClick}>
+          Get started
         </button>
         <button type="button" onClick={handleContactUsClick} className={styles.secondaryButton}>
           Contact us

@@ -49,8 +49,29 @@
       letter-spacing: -0.01em;
       color: #3f3f46;
     }
+    .retryButton {
+      margin: 1.6rem 0 0;
+      padding: 0 1.6rem;
+      height: 4rem;
+      background-color: #2b2b2b;
+      border: none;
+      border-radius: 4px;
+      font-family: var(--font-inter);
+      font-size: 1.4rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: #fff;
+      transition: background-color 0.2s ease;
+      &:hover {
+        background-color: #1e1e1e;
+      }
+      &:focus-visible {
+        outline: 2px solid var(--linkColor);
+        outline-offset: 2px;
+      }
+    }
     .contactInfo {
-      margin: 2rem 0 0;
+      margin: 2.4rem 0 0;
       .sectionTitle {
         position: relative;
         font-family: var(--font-inter);
@@ -114,8 +135,9 @@
       .contactInfo {
         .row {
           flex-direction: row;
+          flex-wrap: wrap;
           justify-content: space-between;
-          gap: 0;
+          gap: 1.6rem;
         }
       }
     }

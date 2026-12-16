@@ -1,33 +1,35 @@
+import { instructors } from './pageContent';
+
 import styles from './Instructors.module.css';
 
-const instructors = [
-  {
-    name: 'Al Holzheimer',
-    title: 'Owner and Certified Driving Instructor',
-    bio: 'Al, owner of RDS, is a certified driver education instructor for the state of Wisconsin with over 25+ years of experience. His patient teaching approach and deep understanding of traffic safety has helped hundreds of students become responsible drivers.'
-  },
-  {
-    name: 'Julie Jurss',
-    title: 'Certified Driving Instructor',
-    bio: "Julie is also a certified driver education instructor in the state of Wisconsin. She brings a 30+ year career in the educational field. With her experience she tailors instruction to each student's learning style to help build confidence and skill behind-the-wheel."
-  }
-];
+
+function getInitials(name: string) {
+  return name
+    .split(' ')
+    .map(part => part[0])
+    .join('');
+}
 
 export default function Instructors() {
   return (
     <div className={styles.instructors}>
       <h2 className={styles.title}>Meet our instructors</h2>
+      <p className={styles.description}>
+        Certified instructors with decades of teaching experience.
+      </p>
       <div className={styles.grid}>
         {instructors.map(instructor => (
           <div key={instructor.name} className={styles.instructor}>
-            <p className={styles.bio}>{instructor.bio}</p>
             <div className={styles.details}>
-              {/* <span className={styles.image} /> */}
+              <span className={styles.initials} aria-hidden="true">
+                {getInitials(instructor.name)}
+              </span>
               <div>
-                <p className={styles.name}>{instructor.name}</p>
+                <h3 className={styles.name}>{instructor.name}</h3>
                 <p className={styles.title}>{instructor.title}</p>
               </div>
             </div>
+            <p className={styles.bio}>{instructor.bio}</p>
           </div>
         ))}
       </div>

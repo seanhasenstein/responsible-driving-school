@@ -7,10 +7,24 @@
     width: 11.2rem;
     height: auto;
   }
-  .loginLink {
+  .nav {
     position: absolute;
     top: 1.6rem;
     right: 1.6rem;
+    display: flex;
+    align-items: center;
+    gap: 0 1.4rem;
+  }
+  .faqsLink {
+    font-family: var(--font-inter);
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #282828;
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+  .loginLink {
     padding: 0.6rem 1.2rem;
     border: 1px solid #a3a3a3;
     border-radius: 4px;

@@ -1,0 +1,47 @@
+.notice {
+  padding: 1.2rem 1.4rem;
+  display: flex;
+  gap: 0 0.8rem;
+  background-color: #fbf6d9;
+  border: 1px solid #dccf7a;
+  border-radius: 6px;
+  .icon {
+    margin: 0.2rem 0 0;
+    flex-shrink: 0;
+    height: 1.6rem;
+    width: 1.6rem;
+    color: #8a6a00;
+  }
+  .text {
+    font-family: var(--font-inter);
+    font-size: 1.3rem;
+    font-weight: 400;
+    line-height: 150%;
+    letter-spacing: -0.01em;
+    color: #262626;
+    .bold {
+      font-weight: 700;
+      color: #0a0a0a;
+    }
+    .link {
+      padding: 0;
+      background-color: transparent;
+      border: none;
+      font-family: inherit;
+      font-size: inherit;
+      letter-spacing: inherit;
+      line-height: inherit;
+      font-weight: 600;
+      color: #0a0a0a;
+      white-space: nowrap;
+      text-decoration: underline;
+    }
+  }
+  &.stacked {
+    .text {
+      .bold {
+        display: block;
+      }
+    }
+  }
+}

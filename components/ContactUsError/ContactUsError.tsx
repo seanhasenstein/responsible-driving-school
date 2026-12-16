@@ -1,3 +1,6 @@
+'use client';
+
+import React from 'react';
 import { ExclamationCircleIcon, XMarkIcon } from '@heroicons/react/20/solid';
 
 import { email, formattedPhone, rawPhone } from '@/constants';
@@ -6,20 +9,41 @@ import styles from './ContactUsError.module.css';
 
 type Props = {
   closeModal: () => void;
+  onRetry: () => void;
 };
 
-export default function ContactUsError({ closeModal }: Props) {
+export default function ContactUsError({ closeModal, onRetry }: Props) {
+  const retryButtonRef = React.useRef<HTMLButtonElement>(null);
+
+  React.useEffect(() => {
+    retryButtonRef.current?.focus();
+  }, []);
+
   return (
-    <div className={styles.contactUsError}>
-      <button type="button" className={styles.closeIconButton} onClick={closeModal}>
+    <div className={styles.contactUsError} role="alert">
+      <button
+        type="button"
+        className={styles.closeIconButton}
+        onClick={closeModal}
+        aria-label="Close"
+      >
         <XMarkIcon className={styles.closeIcon} />
       </button>
       <ExclamationCircleIcon className={styles.icon} />
       <div className={styles.content}>
         <p className={styles.title}>Send message error</p>
         <p className={styles.text}>
-          We're sorry, something went wrong trying to send your message. Please contact us directly.
+          We're sorry, something went wrong trying to send your message. What you wrote is still
+          here, so you can try again or contact us directly.
         </p>
+        <button
+          ref={retryButtonRef}
+          type="button"
+          className={styles.retryButton}
+          onClick={onRetry}
+        >
+          Back to your message
+        </button>
         <div className={styles.contactInfo}>
           <h3 className={styles.sectionTitle}>
             <span className={styles.span}>Contact information</span>
@@ -33,7 +57,7 @@ export default function ContactUsError({ closeModal }: Props) {
                 </a>
               </p>
               <p className={styles.email}>
-                <a href={email} className={styles.link}>
+                <a href={`mailto:${email}`} className={styles.link}>
                   {email}
                 </a>
               </p>

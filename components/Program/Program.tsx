@@ -1,153 +1,75 @@
-'use client';
-
 import { ArrowTopRightOnSquareIcon, CheckCircleIcon } from '@heroicons/react/20/solid';
-import classNames from 'classnames';
 
-import { createIdNumber } from '@/utils';
+import GoogleRating from '@/components/GoogleRating';
+
+import OutOfCountyNotice from '@/components/OutOfCountyNotice';
+
+import { loginLink } from '@/constants';
+
+import { program } from './pageContent';
 
 import styles from './Program.module.css';
 
-type Program = {
-  type: 'onlineInstruction' | 'behindTheWheel' | 'both';
-  title: string;
-  price: number;
-  details?: string[];
-  requirements?: string[];
-  standardProgramUrl?: string;
-  getStartedUrl?: boolean;
-};
-
-interface Props extends Program {
-  allPrograms: Program[];
-}
-
-export default function Program(props: Props) {
-  const {
-    type,
-    title,
-    price,
-    details,
-    requirements,
-    standardProgramUrl,
-    getStartedUrl,
-    allPrograms
-  } = props;
-
-  const isOnlineInstructionOnly = type === 'onlineInstruction';
-  const isBehindTheWheelOnly = type === 'behindTheWheel';
-
-  const onlineInstruction = allPrograms.find(program => program.type === 'onlineInstruction');
-  const behindTheWheel = allPrograms.find(program => program.type === 'behindTheWheel');
-
-  const onlineInstructionDetails = onlineInstruction?.details;
-  const onlineInstructionRequirements = onlineInstruction?.requirements;
-  const behindTheWheelDetails = behindTheWheel?.details;
-  const behindTheWheelRequirements = behindTheWheel?.requirements;
-
-  const handleGetStartedClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    const id = createIdNumber();
-    e.currentTarget.href = `mailto:al.rdsllc@gmail.com?subject=Behind-the-Wheel%20Inquiry%20%5B${id}%5D`;
-  };
-
-  if (isOnlineInstructionOnly) {
-    return null;
-  }
+export default function Program() {
+  const { title, price, registrationUrl, parts } = program;
 
   return (
-    <div className={classNames(styles.program, styles[type])}>
+    <div className={styles.program}>
       <div className={styles.header}>
-        <p className={styles.title}>{title}</p>
+        <h2 className={styles.title}>{title}</h2>
         <p className={styles.price}>${price}</p>
       </div>
-      <div className={styles.details}>
-        {isBehindTheWheelOnly ? (
-          <ul className={styles.list}>
-            {details?.map(detail => (
-              <li key={detail} className={styles.item}>
-                <CheckCircleIcon className={styles.icon} />
-                <span>{detail}</span>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <>
-            <p className={styles.detailTitle}>Online instruction includes:</p>
+      <div className={styles.includes}>
+        {parts.map(part => (
+          <div key={part.name}>
+            <h3 className={styles.partTitle}>{part.name} includes:</h3>
             <ul className={styles.list}>
-              {onlineInstructionDetails?.map(detail => (
+              {part.details.map(detail => (
                 <li key={detail} className={styles.item}>
-                  <CheckCircleIcon className={styles.icon} />
-                  {detail}
+                  <CheckCircleIcon className={styles.icon} aria-hidden="true" />
+                  <span>{detail}</span>
                 </li>
               ))}
             </ul>
-            <p className={styles.detailTitle}>Behind-the-wheel includes:</p>
-            <ul className={styles.list}>
-              {behindTheWheelDetails?.map(detail => (
-                <li key={detail} className={styles.item}>
-                  <CheckCircleIcon className={styles.icon} />
-                  {detail}
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
-        <div className={styles.ctas}>
-          {standardProgramUrl && (
-            <a
-              href={standardProgramUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={styles.primaryLink}
-            >
-              Get started
-              <ArrowTopRightOnSquareIcon className={styles.icon} />
-            </a>
-          )}
-          {getStartedUrl && (
-            <a
-              href="mailto:al.rdsllc@gmail.com?subject=Behind-the-Wheel%20Inquiry"
-              onClick={handleGetStartedClick}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={styles.primaryLink}
-            >
-              Get started
-            </a>
-          )}
-        </div>
+          </div>
+        ))}
+      </div>
+      <div className={styles.action}>
+        <p className={styles.panelPrice}>${price}</p>
+        <GoogleRating className={styles.rating} />
+        <OutOfCountyNotice className={styles.notice} />
+        <a
+          href={registrationUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={styles.primaryLink}
+        >
+          Register now
+          <ArrowTopRightOnSquareIcon className={styles.icon} aria-hidden="true" />
+        </a>
+        <p className={styles.login}>
+          Already registered?{' '}
+          <a href={loginLink} target="_blank" rel="noopener noreferrer" className={styles.loginLink}>
+            Log in
+          </a>
+        </p>
       </div>
       <div className={styles.requirements}>
-        <p className={styles.title}>
-          <span className={styles.textWrapper}>Requirements</span>
-        </p>
-        {isBehindTheWheelOnly ? (
-          <ul className={styles.requirementsList}>
-            {requirements?.map(requirement => (
-              <li key={requirement} className={styles.requirement}>
-                *<span>{requirement}</span>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <>
-            <p className={styles.sectionTitle}>Online instruction:</p>
-            <ul className={styles.requirementsList}>
-              {onlineInstructionRequirements?.map(requirement => (
-                <li key={requirement} className={styles.requirement}>
-                  *<span>{requirement}</span>
-                </li>
-              ))}
-            </ul>
-            <p className={styles.sectionTitle}>Behind-the-wheel:</p>
-            <ul className={styles.requirementsList}>
-              {behindTheWheelRequirements?.map(requirement => (
-                <li key={requirement} className={styles.requirement}>
-                  *<span>{requirement}</span>
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
+        <h3 className={styles.requirementsTitle}>Requirements</h3>
+        <div className={styles.requirementsGrid}>
+          {parts.map(part => (
+            <div key={part.name}>
+              <p className={styles.partTitle}>{part.name}:</p>
+              <ul className={styles.requirementsList}>
+                {part.requirements.map(requirement => (
+                  <li key={requirement} className={styles.requirement}>
+                    *<span>{requirement}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );

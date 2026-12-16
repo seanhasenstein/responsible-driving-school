@@ -1,12 +1,20 @@
 export const maxDuration = 60; // This function can run for a maximum of 60 seconds
 
+import type { Db, ObjectId } from 'mongodb';
 import { NextRequest, NextResponse } from 'next/server';
 
-import { createIdNumber, formatPhoneNumber } from '@/utils';
+import { createIdNumber } from '@/utils';
 
 import { ContactMessage } from '@/types';
 import { connectToDb, contactMessage } from '@/db';
+import {
+  getContactTopic,
+  instructorChoices,
+  studentAges,
+  TopicField
+} from '@/constants/contactTopics';
 import { removeNonDigits } from '@/utils';
+import { buildContactEmail, buildNotSavedAlertEmail } from '@/utils/contactEmail';
 import { sendEmail } from '@/utils/mailgun';
 
 type ContactFormBody = {
@@ -14,17 +22,70 @@ type ContactFormBody = {
   email: string | undefined;
   phone: string | undefined;
   message: string | undefined;
+  topic: string | undefined;
+  studentName: string | undefined;
+  studentAge: string | undefined;
+  city: string | undefined;
+  highSchool: string | undefined;
+  instructor: string | undefined;
+  permitDate: string | undefined;
   hpField: string | undefined;
 };
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function getReason(error: unknown) {
+  return (error instanceof Error ? error.message : String(error)).slice(0, 500);
+}
+
+// The email has already been sent or has failed by now, so a problem saving its status should not
+// change what the sender is told.
+async function updateStatus(...args: Parameters<typeof contactMessage.updateContactMessageStatus>) {
+  try {
+    await contactMessage.updateContactMessageStatus(...args);
+  } catch (error: unknown) {
+    console.error('[contact] status_update_failed', error);
+  }
+}
+
+async function sendNotSavedAlert(id: string, reason: string) {
+  const { ALERT_EMAIL_TO, CONTACT_FORM_FROM } = process.env;
+
+  if (!ALERT_EMAIL_TO || !CONTACT_FORM_FROM) {
+    console.warn('[contact] alert_skipped', { id, reason: 'ALERT_EMAIL_TO is not set' });
+    return;
+  }
+
+  try {
+    await sendEmail({
+      to: ALERT_EMAIL_TO,
+      from: CONTACT_FORM_FROM,
+      ...buildNotSavedAlertEmail(id, reason)
+    });
+  } catch (error: unknown) {
+    console.error('[contact] alert_failed', { id, reason: getReason(error) });
+  }
+}
 
 export async function POST(req: NextRequest) {
   const ip = req.headers.get('x-forwarded-for')?.split(',')[0].trim() || 'unknown';
   const userAgent = req.headers.get('user-agent') || 'unknown';
 
   try {
-    const { name, email, phone, message, hpField }: ContactFormBody = await req.json();
+    const {
+      name,
+      email,
+      phone,
+      message,
+      topic,
+      studentName,
+      studentAge,
+      city,
+      highSchool,
+      instructor,
+      permitDate,
+      hpField
+    }: ContactFormBody = await req.json();
 
     if (hpField) {
       console.warn('[contact] honeypot_triggered', { ip, userAgent });
@@ -43,6 +104,36 @@ export async function POST(req: NextRequest) {
     const trimmedEmail = email.trim().toLowerCase();
     const normalizedPhone = removeNonDigits(phone.trim());
     const trimmedMessage = message.trim();
+
+    // A page that was loaded before topics existed sends none. Let it through as "other".
+    const topicConfig = getContactTopic(topic || 'other');
+
+    if (!topicConfig) {
+      console.warn('[contact] validation_failed', { code: 'INVALID_TOPIC', ip, userAgent });
+      return NextResponse.json(
+        { error: { message: 'Invalid topic.', code: 'INVALID_TOPIC' } },
+        { status: 400 }
+      );
+    }
+
+    const trim = (value: unknown) => (typeof value === 'string' ? value.trim() : '');
+
+    // Every topic can name the student. It is left empty when the student is the sender.
+    const trimmedStudentName = trim(studentName);
+
+    // Only keep the answers to the questions this topic asks.
+    const topicAnswers: Record<TopicField, string> = {
+      studentAge: '',
+      city: '',
+      highSchool: '',
+      instructor: '',
+      permitDate: ''
+    };
+    const submitted = { studentAge, city, highSchool, instructor, permitDate };
+
+    for (const field of topicConfig.fields) {
+      topicAnswers[field] = trim(submitted[field]);
+    }
 
     if (trimmedName.length < 2 || trimmedName.length > 100) {
       console.warn('[contact] validation_failed', { code: 'INVALID_NAME', ip, userAgent });
@@ -78,39 +169,91 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    if (
-      !process.env.CONTACT_FORM_TO ||
-      !process.env.CONTACT_FORM_BCC ||
-      !process.env.CONTACT_FORM_FROM
-    ) {
+    if (topicConfig.requiredFields.some(field => !topicAnswers[field])) {
+      console.warn('[contact] validation_failed', { code: 'MISSING_TOPIC_FIELDS', ip, userAgent });
       return NextResponse.json(
-        { error: { message: 'Missing required .env variables.', code: 'MISSING_ENV_VARS' } },
-        { status: 500 }
+        { error: { message: 'Missing required fields.', code: 'MISSING_TOPIC_FIELDS' } },
+        { status: 400 }
+      );
+    }
+
+    if (
+      trimmedStudentName.length > 100 ||
+      Object.values(topicAnswers).some(answer => answer.length > 100) ||
+      (topicAnswers.studentAge && !studentAges.includes(topicAnswers.studentAge)) ||
+      (topicAnswers.instructor && !instructorChoices.includes(topicAnswers.instructor))
+    ) {
+      console.warn('[contact] validation_failed', { code: 'INVALID_TOPIC_FIELD', ip, userAgent });
+      return NextResponse.json(
+        { error: { message: 'Invalid details.', code: 'INVALID_TOPIC_FIELD' } },
+        { status: 400 }
       );
     }
 
     const newMessageInput: ContactMessage = {
+      topic: topicConfig.value,
       name: trimmedName,
       email: trimmedEmail,
       phone: normalizedPhone,
-      message: trimmedMessage
+      message: trimmedMessage,
+      ...(trimmedStudentName && { studentName: trimmedStudentName }),
+      ...(topicAnswers.studentAge && { studentAge: topicAnswers.studentAge }),
+      ...(topicAnswers.city && { city: topicAnswers.city }),
+      ...(topicAnswers.highSchool && { highSchool: topicAnswers.highSchool }),
+      ...(topicAnswers.instructor && { instructor: topicAnswers.instructor }),
+      ...(topicAnswers.permitDate && { permitDate: topicAnswers.permitDate })
     };
-
-    const db = await connectToDb();
-    await contactMessage.createContactMessage(db, newMessageInput);
 
     const id = createIdNumber();
 
-    await sendEmail({
-      to: process.env.CONTACT_FORM_TO,
-      bcc: process.env.CONTACT_FORM_BCC,
-      from: process.env.CONTACT_FORM_FROM,
-      replyTo: newMessageInput.email,
-      subject: `Contact Form Submission: ${newMessageInput.name} [#${id}]`,
-      text: `Contact Form Submission [#${id}]\n\nName: ${newMessageInput.name}\nEmail: ${
-        newMessageInput.email
-      }\nPhone: ${formatPhoneNumber(newMessageInput.phone)}\n\nMessage:\n${newMessageInput.message}`
-    });
+    // The email is how the school finds out about a message, so it is sent even when saving fails.
+    let saved: { db: Db; _id: ObjectId } | undefined;
+    let notSavedReason = '';
+
+    try {
+      const db = await connectToDb();
+      const created = await contactMessage.createContactMessage(db, newMessageInput, id);
+      saved = { db, _id: created.id };
+    } catch (error: unknown) {
+      notSavedReason = getReason(error);
+      console.error('[contact] save_failed', { id, reason: notSavedReason });
+    }
+
+    let mailgunId: string | undefined;
+
+    try {
+      const { CONTACT_FORM_TO, CONTACT_FORM_BCC, CONTACT_FORM_FROM } = process.env;
+
+      if (!CONTACT_FORM_TO || !CONTACT_FORM_BCC || !CONTACT_FORM_FROM) {
+        throw new Error('Missing required .env variables.');
+      }
+
+      const email = await sendEmail({
+        to: CONTACT_FORM_TO,
+        bcc: CONTACT_FORM_BCC,
+        from: CONTACT_FORM_FROM,
+        replyTo: newMessageInput.email,
+        ...buildContactEmail(newMessageInput, id)
+      });
+      mailgunId = email?.id;
+    } catch (error: unknown) {
+      const failureReason = getReason(error);
+      console.error('[contact] email_failed', { id, failureReason });
+      if (saved) await updateStatus(saved.db, saved._id, { status: 'failed', failureReason });
+      return NextResponse.json(
+        { error: { message: 'The message could not be sent.', code: 'EMAIL_FAILED' } },
+        { status: 500 }
+      );
+    }
+
+    if (saved) {
+      await updateStatus(saved.db, saved._id, {
+        status: 'sent',
+        ...(mailgunId && { mailgunId })
+      });
+    } else {
+      await sendNotSavedAlert(id, notSavedReason);
+    }
 
     console.log('[contact] message_sent', { id });
 
