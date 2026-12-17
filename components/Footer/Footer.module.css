@@ -1,8 +1,17 @@
 .footer {
-  padding: 7.2rem 2rem 3.2rem;
+  padding: 0 2rem 3.2rem;
   background-color: #eaeae3;
-  border-top: 1px solid #dad9cf;
   .contactCta {
+    margin: 0 -2rem;
+    padding: 7.2rem 2rem 6.4rem;
+    background-image:
+      linear-gradient(to bottom, transparent calc(100% - 16rem), #eaeae3), url('/background.webp');
+    background-color: #f2f2ed;
+    background-size:
+      100% 100%,
+      400%;
+    background-position: center top;
+    background-repeat: no-repeat;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -74,7 +83,7 @@
     }
   }
   .columns {
-    margin: 6.4rem auto 0;
+    margin: 0 auto;
     padding: 4rem 0 0;
     max-width: 100rem;
     display: grid;
@@ -163,6 +172,9 @@
 @media (min-width: 768px) {
   .footer {
     .contactCta {
+      background-size:
+        100% 100%,
+        150%;
       .actions {
         flex-direction: row;
         justify-content: center;
